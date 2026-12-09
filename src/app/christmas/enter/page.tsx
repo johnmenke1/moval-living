@@ -17,16 +17,16 @@ export default function EnterPage() {
   const close = new Date(c.submissionsClose).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' })
   return (
     <main className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 py-10">
-      <Link href="/christmas" className="text-sm text-emerald-100/80 hover:text-[#f5c451]">← Back to the map</Link>
-      <h1 className="font-christmas text-5xl text-[#f5c451] mt-3">Add your Christmas house</h1>
-      <p className="mt-2 text-emerald-50/90">
+      <Link href="/christmas" className="text-sm text-[#4a6a5c] hover:text-[#b3202a]">← Back to the map</Link>
+      <h1 className="font-christmas text-5xl text-[#b3202a] mt-3">Add your Christmas house</h1>
+      <p className="mt-2 text-[#3a5748]">
         Show off your decorations to all of Moreno Valley. Entries close {close}, and your house appears on the map the
         moment you submit it - no approval needed.
       </p>
       {state.submissionsOpen ? (
         <ChristmasEnterForm categories={c.categories} maxPhotos={c.maxPhotos} />
       ) : (
-        <div className="mt-8 rounded-2xl border border-[#1d5c3f] bg-[#0a2418] p-6 text-emerald-50">
+        <div className="mt-8 rounded-2xl border border-[#e6ddc8] bg-white p-6 text-[#2c4a3e]">
           {state.phase === 'upcoming' ? 'Entries have not opened yet - check back soon!' : 'Entries are closed for this year. Thanks to everyone who took part!'}
         </div>
       )}

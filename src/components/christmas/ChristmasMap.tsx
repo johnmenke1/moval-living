@@ -207,10 +207,10 @@ export function ChristmasMap({ entries, selectedId, onSelect }: ChristmasMapProp
   }, [selectedId, entries, status])
 
   return (
-    <div className="relative w-full h-full min-h-[320px] rounded-2xl overflow-hidden border border-[#1d5c3f] bg-[#07160f]">
+    <div className="relative w-full h-full min-h-[320px] rounded-2xl overflow-hidden border border-[#0f2b21] bg-[#07160f] shadow-[0_10px_30px_rgba(20,52,42,0.12)]">
       <div ref={mapRef} className="absolute inset-0" />
       {status !== 'ready' && (
-        <div className="absolute inset-0 flex items-center justify-center text-sm text-emerald-100/80 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center text-sm text-[#cfe3d6] pointer-events-none">
           {msg}
         </div>
       )}

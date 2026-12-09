@@ -9,7 +9,7 @@ import type { ContestState } from '@/lib/christmas'
 
 const ChristmasMap = dynamic(() => import('./ChristmasMap').then((m) => m.ChristmasMap), {
   ssr: false,
-  loading: () => <div className="w-full h-full min-h-[320px] rounded-2xl bg-[#0a2418] animate-pulse" />,
+  loading: () => <div className="w-full h-full min-h-[320px] rounded-2xl bg-white animate-pulse" />,
 })
 
 interface Props {
@@ -135,22 +135,22 @@ export function ChristmasExplorer({
           <Stat label="Lit-up homes" value={entries.length} />
           <Stat label="Votes cast" value={totalVotes} />
         </div>
-        <div className="rounded-2xl border border-[#1d5c3f] bg-[#0a2418] p-4">
-          <div className="flex items-center gap-2 text-[#f5c451] text-sm font-semibold mb-2">
+        <div className="rounded-2xl border border-[#e6ddc8] bg-white p-4">
+          <div className="flex items-center gap-2 text-[#b3202a] text-sm font-semibold mb-2">
             <Trophy className="w-4 h-4" /> Leaderboard
           </div>
           {leaders.length === 0 ? (
-            <p className="text-sm text-emerald-100/70">
+            <p className="text-sm text-[#5d7a6e]">
               {state.votingOpen ? 'No votes yet - be the first to vote!' : `Voting opens ${votingOpensLabel}.`}
             </p>
           ) : (
             <ol className="grid gap-2 sm:grid-cols-3">
               {leaders.map((e, i) => (
                 <li key={e.id}>
-                  <button onClick={() => select(e.id)} className="w-full text-left rounded-xl bg-[#123c2a] hover:bg-[#195039] px-3 py-2 transition">
-                    <span className="text-xs text-[#f5c451]">{['🥇', '🥈', '🥉'][i]} #{i + 1}</span>
-                    <span className="block text-sm font-semibold text-white truncate">{e.displayName}</span>
-                    <span className="text-xs text-emerald-100/70">{e.votes} vote{e.votes === 1 ? '' : 's'}</span>
+                  <button onClick={() => select(e.id)} className="w-full text-left rounded-xl bg-[#f2f8f4] hover:bg-[#e6f1ea] px-3 py-2 transition">
+                    <span className="text-xs text-[#b3202a]">{['🥇', '🥈', '🥉'][i]} #{i + 1}</span>
+                    <span className="block text-sm font-semibold text-[#14342a] truncate">{e.displayName}</span>
+                    <span className="text-xs text-[#5d7a6e]">{e.votes} vote{e.votes === 1 ? '' : 's'}</span>
                   </button>
                 </li>
               ))}
@@ -162,23 +162,23 @@ export function ChristmasExplorer({
       {/* Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center mb-4">
         <label className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-100/60" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6c8779]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search houses or streets…"
-            className="w-full rounded-xl bg-[#0a2418] border border-[#1d5c3f] pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-emerald-100/50 focus:outline-none focus:ring-2 focus:ring-[#f5c451]"
+            className="w-full rounded-xl bg-white border border-[#e6ddc8] pl-9 pr-3 py-2.5 text-sm text-[#14342a] placeholder:text-[#9aaea3] focus:outline-none focus:ring-2 focus:ring-[#d0342c]/35"
           />
         </label>
         {categories.length > 0 && (
           <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category"
-            className="rounded-xl bg-[#0a2418] border border-[#1d5c3f] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f5c451]">
+            className="rounded-xl bg-white border border-[#e6ddc8] px-3 py-2.5 text-sm text-[#14342a] focus:outline-none focus:ring-2 focus:ring-[#d0342c]/35">
             <option value="">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort"
-          className="rounded-xl bg-[#0a2418] border border-[#1d5c3f] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f5c451]">
+          className="rounded-xl bg-white border border-[#e6ddc8] px-3 py-2.5 text-sm text-[#14342a] focus:outline-none focus:ring-2 focus:ring-[#d0342c]/35">
           <option value="votes">Most votes</option>
           <option value="newest">Newest</option>
           <option value="name">A-Z</option>
@@ -192,12 +192,12 @@ export function ChristmasExplorer({
         </div>
         <div className="order-2 lg:order-1 space-y-3 lg:max-h-[680px] lg:overflow-y-auto lg:pr-1">
           {visible.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-[#1d5c3f] p-8 text-center text-emerald-100/80 text-sm">
+            <div className="rounded-2xl border border-dashed border-[#e6ddc8] p-8 text-center text-[#4a6a5c] text-sm">
               {entries.length === 0 ? (
                 <>
                   No houses on the map yet - be the first!
                   {submissionsOpen && (
-                    <Link href="/christmas/enter" className="mt-3 block font-semibold text-[#f5c451] underline">
+                    <Link href="/christmas/enter" className="mt-3 block font-semibold text-[#b3202a] underline">
                       Add your home
                     </Link>
                   )}
@@ -212,7 +212,7 @@ export function ChristmasExplorer({
               <article
                 key={e.id}
                 ref={(el) => { if (el) cardRefs.current.set(e.id, el); else cardRefs.current.delete(e.id) }}
-                className={`rounded-2xl border bg-[#0a2418] overflow-hidden transition ${selected ? 'border-[#f5c451] shadow-[0_0_24px_rgba(245,196,81,0.25)]' : 'border-[#1d5c3f]'}`}
+                className={`rounded-2xl border bg-white overflow-hidden transition ${selected ? 'border-[#d0342c] shadow-[0_10px_30px_rgba(20,52,42,0.13)]' : 'border-[#e6ddc8]'}`}
               >
                 <button onClick={() => select(e.id)} className="block w-full text-left">
                   {e.photoUrls[0] && (
@@ -221,7 +221,7 @@ export function ChristmasExplorer({
                   )}
                 </button>
                 {selected && e.photoUrls.length > 1 && (
-                  <div className="flex gap-2 p-2 bg-[#07160f] overflow-x-auto">
+                  <div className="flex gap-2 p-2 bg-[#faf6ec] overflow-x-auto">
                     {e.photoUrls.slice(1).map((u) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={u} src={u} alt="" loading="lazy" className="h-24 w-auto rounded-lg object-cover" />
@@ -231,30 +231,30 @@ export function ChristmasExplorer({
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="font-christmas text-2xl text-white leading-tight">{e.displayName}</h3>
-                      {e.tagline && <p className="text-sm text-[#ffe7a3]/90">{e.tagline}</p>}
-                      <p className="mt-1 flex items-center gap-1 text-xs text-emerald-100/70">
+                      <h3 className="font-christmas text-2xl text-[#14342a] leading-tight">{e.displayName}</h3>
+                      {e.tagline && <p className="text-sm text-[#8a6a2f]">{e.tagline}</p>}
+                      <p className="mt-1 flex items-center gap-1 text-xs text-[#5d7a6e]">
                         <MapPin className="w-3 h-3 shrink-0" /> {e.locationLabel}
-                        {e.category && <span className="ml-2 rounded-full bg-[#123c2a] px-2 py-0.5 text-[11px] text-emerald-50">{e.category}</span>}
+                        {e.category && <span className="ml-2 rounded-full bg-[#f2f8f4] px-2 py-0.5 text-[11px] text-[#2c4a3e]">{e.category}</span>}
                       </p>
                     </div>
                     <div className="text-center shrink-0">
-                      <div className="text-2xl font-bold text-[#f5c451] leading-none">{e.votes}</div>
-                      <div className="text-[11px] text-emerald-100/60">vote{e.votes === 1 ? '' : 's'}</div>
+                      <div className="text-2xl font-bold text-[#b3202a] leading-none">{e.votes}</div>
+                      <div className="text-[11px] text-[#6c8779]">vote{e.votes === 1 ? '' : 's'}</div>
                     </div>
                   </div>
-                  {selected && e.description && <p className="mt-3 text-sm text-emerald-50/90 whitespace-pre-line">{e.description}</p>}
+                  {selected && e.description && <p className="mt-3 text-sm text-[#3a5748] whitespace-pre-line">{e.description}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {state.votingOpen ? (
                       <button
                         onClick={() => castVote(e.id)}
                         disabled={voted || busyId === e.id}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${voted ? 'bg-[#123c2a] text-emerald-100 cursor-default' : 'bg-[#c62828] hover:bg-[#d93b3b] text-white'} disabled:opacity-70`}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${voted ? 'bg-[#f2f8f4] text-[#2c4a3e] cursor-default' : 'bg-[#d0342c] hover:bg-[#e04a41] text-white'} disabled:opacity-70`}
                       >
                         {voted ? <><Check className="w-4 h-4" /> Voted</> : busyId === e.id ? 'Voting…' : '🎄 Vote'}
                       </button>
                     ) : (
-                      <span className="text-xs text-emerald-100/70">
+                      <span className="text-xs text-[#5d7a6e]">
                         {state.phase === 'closed' ? 'Voting has closed' : `Voting opens ${votingOpensLabel}`}
                       </span>
                     )}
@@ -262,17 +262,17 @@ export function ChristmasExplorer({
                       <a
                         href={`https://www.google.com/maps/dir/?api=1&destination=${e.latitude},${e.longitude}`}
                         target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#1d5c3f] px-3 py-2 text-sm text-emerald-50 hover:bg-[#123c2a]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6ddc8] px-3 py-2 text-sm text-[#2c4a3e] hover:bg-[#f2f8f4]"
                       >
                         <Navigation className="w-4 h-4" /> Directions
                       </a>
                     )}
-                    <button onClick={() => share(e)} className="inline-flex items-center gap-1.5 rounded-xl border border-[#1d5c3f] px-3 py-2 text-sm text-emerald-50 hover:bg-[#123c2a]">
+                    <button onClick={() => share(e)} className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6ddc8] px-3 py-2 text-sm text-[#2c4a3e] hover:bg-[#f2f8f4]">
                       <Share2 className="w-4 h-4" /> Share
                     </button>
                   </div>
                   {!e.exactAddress && (
-                    <p className="mt-2 text-[11px] text-emerald-100/50">Pin is approximate to protect the family&apos;s privacy.</p>
+                    <p className="mt-2 text-[11px] text-[#83998d]">Pin is approximate to protect the family&apos;s privacy.</p>
                   )}
                 </div>
               </article>
@@ -282,7 +282,7 @@ export function ChristmasExplorer({
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#f5c451] text-[#0a2418] px-5 py-2.5 text-sm font-semibold shadow-lg" role="status">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#14342a] text-white px-5 py-2.5 text-sm font-semibold shadow-lg" role="status">
           {toast}
         </div>
       )}
@@ -292,9 +292,9 @@ export function ChristmasExplorer({
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-[#1d5c3f] bg-[#0a2418] p-4">
-      <div className="text-3xl font-bold text-[#f5c451]">{value.toLocaleString()}</div>
-      <div className="text-xs text-emerald-100/70 mt-1">{label}</div>
+    <div className="rounded-2xl border border-[#e6ddc8] bg-white p-4">
+      <div className="text-3xl font-bold text-[#b3202a]">{value.toLocaleString()}</div>
+      <div className="text-xs text-[#5d7a6e] mt-1">{label}</div>
     </div>
   )
 }

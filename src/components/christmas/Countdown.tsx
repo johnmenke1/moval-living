@@ -18,14 +18,14 @@ export function Countdown({ target, label }: { target: string; label: string }) 
   const m = Math.floor((ms % 3_600_000) / 60_000)
   const s = Math.floor((ms % 60_000) / 1000)
   const cell = (v: number, l: string) => (
-    <div className="rounded-xl bg-black/35 border border-[#1d5c3f] px-3 py-2 min-w-[64px] text-center">
-      <div className="text-2xl font-bold text-[#f5c451] tabular-nums">{String(v).padStart(2, '0')}</div>
-      <div className="text-xs uppercase tracking-wider text-emerald-100/70">{l}</div>
+    <div className="rounded-xl bg-white border border-[#e6ddc8] px-3 py-2 min-w-[64px] text-center">
+      <div className="text-2xl font-bold text-[#b3202a] tabular-nums">{String(v).padStart(2, '0')}</div>
+      <div className="text-xs uppercase tracking-wider text-[#5d7a6e]">{l}</div>
     </div>
   )
   return (
     <div>
-      <p className="text-xs uppercase tracking-widest text-emerald-100/70 mb-2">{label}</p>
+      <p className="text-xs uppercase tracking-widest text-[#5d7a6e] mb-2">{label}</p>
       <div className="flex gap-2">{cell(d, 'days')}{cell(h, 'hrs')}{cell(m, 'min')}{cell(s, 'sec')}</div>
     </div>
   )
