@@ -38,6 +38,7 @@ export function ChristmasExplorer({
   const [sort, setSort] = useState<Sort>('votes')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [highlightId, setHighlightId] = useState<string | null>(null)
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map())
 
   const flash = useCallback((m: string) => {
@@ -62,6 +63,19 @@ export function ChristmasExplorer({
     if (id) setSelectedId(id)
     return () => { cancelled = true }
   }, [])
+
+  // A shared link lands on /christmas?home=<id>; bring that house into view and
+  // ring it for a few seconds so the visitor sees what the post was about.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('home')
+    if (!id) return
+    const el = cardRefs.current.get(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setHighlightId(id)
+    const t = setTimeout(() => setHighlightId(null), 5000)
+    return () => clearTimeout(t)
+  }, [entries])
 
   const select = useCallback((id: string) => {
     setSelectedId(id)
@@ -116,16 +130,13 @@ export function ChristmasExplorer({
     [flash],
   )
 
-  const share = useCallback(async (e: PublicChristmasEntry) => {
-    const url = `${window.location.origin}/christmas?home=${e.id}`
-    try {
-      if (navigator.share) await navigator.share({ title: e.displayName, text: `Vote for ${e.displayName} in MoVal Christmas Lights!`, url })
-      else {
-        await navigator.clipboard.writeText(url)
-        flash('Link copied!')
-      }
-    } catch { /* user cancelled */ }
-  }, [flash])
+  // Facebook only for now: the sharer link opens in a popup and carries the
+  // contest URL for this house, so the post unfurls with our own OG tags.
+  const shareHref = useCallback(
+    (e: PublicChristmasEntry) =>
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://www.moval.living/christmas?home=${e.id}`)}`,
+    [],
+  )
 
   return (
     <div>
@@ -212,7 +223,7 @@ export function ChristmasExplorer({
               <article
                 key={e.id}
                 ref={(el) => { if (el) cardRefs.current.set(e.id, el); else cardRefs.current.delete(e.id) }}
-                className={`rounded-2xl border bg-white overflow-hidden transition ${selected ? 'border-[#d0342c] shadow-[0_10px_30px_rgba(20,52,42,0.13)]' : 'border-[#e6ddc8]'}`}
+                className={`rounded-2xl border bg-white overflow-hidden transition ${selected ? 'border-[#d0342c] shadow-[0_10px_30px_rgba(20,52,42,0.13)]' : 'border-[#e6ddc8]'} ${highlightId === e.id ? 'ring-2 ring-[#d0342c] ring-offset-2 ring-offset-[#fffdf6]' : ''}`}
               >
                 <button onClick={() => select(e.id)} className="block w-full text-left">
                   {e.photoUrls[0] && (
@@ -267,9 +278,15 @@ export function ChristmasExplorer({
                         <Navigation className="w-4 h-4" /> Directions
                       </a>
                     )}
-                    <button onClick={() => share(e)} className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6ddc8] px-3 py-2 text-sm text-[#2c4a3e] hover:bg-[#f2f8f4]">
-                      <Share2 className="w-4 h-4" /> Share
-                    </button>
+                    <a
+                      href={shareHref(e)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Share this house on Facebook"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6ddc8] px-3 py-2 text-sm text-[#2c4a3e] hover:bg-[#f2f8f4]"
+                    >
+                      <Share2 className="w-4 h-4" /> Share on Facebook
+                    </a>
                   </div>
                   {!e.exactAddress && (
                     <p className="mt-2 text-[11px] text-[#83998d]">Pin is approximate to protect the family&apos;s privacy.</p>
