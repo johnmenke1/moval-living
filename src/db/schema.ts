@@ -772,6 +772,63 @@ export const halloweenEntry = pgTable("HalloweenEntry", {
 	index("HalloweenEntry_ipHash_createdAt_idx").using("btree", table.ipHash.asc().nullsLast(), table.createdAt.desc().nullsFirst()),
 ]);
 
+/**
+ * Christmas Home Decorating Contest (MoVal Living).
+ * No approval queue: entries publish immediately (status defaults to APPROVED).
+ * The only gate is the unique addressKey - one entry per house. Admin can
+ * still flip a row to PENDING/REJECTED to hide it after the fact.
+ * Private fields (contact*, streetAddress, latitude/longitude, ipHash) are
+ * never returned by the public API.
+ */
+export const christmasEntry = pgTable("ChristmasEntry", {
+	id: text().primaryKey().$defaultFn(() => createId()).notNull(),
+	displayName: text(),
+	tagline: text(),
+	description: text(),
+	category: text(),
+	contactName: text(),
+	contactEmail: text(),
+	contactPhone: text(),
+	streetAddress: text().notNull(),
+	city: text().default('Moreno Valley').notNull(),
+	zip: text(),
+	addressKey: text().notNull(),
+	latitude: doublePrecision(),
+	longitude: doublePrecision(),
+	showExactAddress: boolean().default(false).notNull(),
+	publicLatitude: doublePrecision(),
+	publicLongitude: doublePrecision(),
+	locationLabel: text(),
+	photoUrls: text().array().default(sql`ARRAY[]::text[]`).notNull(),
+	status: status().default('APPROVED').notNull(),
+	rejectionReason: text(),
+	ipHash: text(),
+	createdAt: timestamp({ precision: 3, mode: 'date' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+	approvedAt: timestamp({ precision: 3, mode: 'date' }),
+	updatedAt: timestamp({ precision: 3, mode: 'date' }).$defaultFn(() => new Date()).$onUpdate(() => new Date()).notNull(),
+}, (table) => [
+	uniqueIndex("ChristmasEntry_addressKey_key").using("btree", table.addressKey.asc().nullsLast()),
+	index("ChristmasEntry_status_idx").using("btree", table.status.asc().nullsLast()),
+	index("ChristmasEntry_createdAt_idx").using("btree", table.createdAt.desc().nullsFirst()),
+]);
+
+export const christmasVote = pgTable("ChristmasVote", {
+	id: text().primaryKey().$defaultFn(() => createId()).notNull(),
+	entryId: text().notNull(),
+	ipHash: text().notNull(),
+	deviceId: text().notNull(),
+	createdAt: timestamp({ precision: 3, mode: 'date' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+}, (table) => [
+	index("ChristmasVote_entryId_idx").using("btree", table.entryId.asc().nullsLast()),
+	uniqueIndex("ChristmasVote_entryId_ipHash_key").using("btree", table.entryId.asc().nullsLast(), table.ipHash.asc().nullsLast()),
+	uniqueIndex("ChristmasVote_entryId_deviceId_key").using("btree", table.entryId.asc().nullsLast(), table.deviceId.asc().nullsLast()),
+	foreignKey({
+			columns: [table.entryId],
+			foreignColumns: [christmasEntry.id],
+			name: "ChristmasVote_entryId_fkey"
+		}).onUpdate("cascade").onDelete("cascade"),
+]);
+
 export const halloweenVote = pgTable("HalloweenVote", {
 	id: text().primaryKey().$defaultFn(() => createId()).notNull(),
 	entryId: text().notNull(),

@@ -37,7 +37,11 @@ export default defineConfig({
       TRESTLE_CLIENT_SECRET: bindings.secret(),
       TURNSTILE_SECRET_KEY: bindings.secret(),
       MEDIA: bindings.r2({ name: "moval-media" }),
-      HYPERDRIVE: bindings.hyperdrive({ id: "c72fb43ec1a24cdca0bde62b4b066636", dev: { connectionString: "postgres://test:test@127.0.0.1:54330/spike" } }),
+      // Points at the moval VPS Postgres (pg-vps.headsupcrm.com/neondb, user
+      // neondb_app). The previous id (c72fb43ec1a24cdca0bde62b4b066636) was
+      // deleted when the DB moved off the old home box, which left the binding
+      // dangling and every runtime query failing with "Failed query".
+      HYPERDRIVE: bindings.hyperdrive({ id: "d9e707c30b594eb49babc0afc1590c10", dev: { connectionString: "postgres://test:test@127.0.0.1:54330/spike" } }),
       // Backs the Next.js ISR + data cache on Workers (revalidate, fetch cache,
       // revalidatePath bookkeeping). Provisioned 2026-10-11; production id below.
       // Without this binding, `vinext-cloudflare deploy` refuses to ship because

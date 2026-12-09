@@ -33,6 +33,18 @@ export default async function HalloweenPage() {
 
   return (
     <main>
+      {/* Archived banner - this contest is kept online as a record. */}
+      <div className="border-b border-[#3a1d57] bg-[#160b24]/80">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-center md:justify-between gap-2 text-sm">
+          <p className="text-purple-200/80">
+            <span className="font-semibold text-[#e6c453]">Archived:</span> the 2026 Haunted Homes contest is over.
+            Final standings are below.
+          </p>
+          <Link href="/christmas" className="font-semibold text-[#e6c453] underline underline-offset-2 hover:text-orange-300">
+            🎄 Go to the Christmas Lights contest →
+          </Link>
+        </div>
+      </div>
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-8 text-center md:text-left">
         <div className="mt-4 grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end">
