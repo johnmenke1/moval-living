@@ -5,7 +5,8 @@ import { ChristmasEnterForm } from '@/components/christmas/ChristmasEnterForm'
 
 export const metadata: Metadata = {
   title: 'Add Your Home - MoVal Christmas Lights',
-  description: "Put your decorated home on Moreno Valley's Christmas lights map. No account, no approval - live in under a minute.",
+  description:
+    "Put your decorated home on Moreno Valley's Christmas lights map, presented by American Legion Post 574. No account, no approval - live in under a minute.",
   alternates: { canonical: 'https://www.moval.living/christmas/enter' },
 }
 
@@ -21,7 +22,7 @@ export default function EnterPage() {
       <h1 className="font-christmas text-5xl text-[#b3202a] mt-3">Add your Christmas house</h1>
       <p className="mt-2 text-[#3a5748]">
         Show off your decorations to all of Moreno Valley. Entries close {close}, and your house appears on the map the
-        moment you submit it - no approval needed.
+        moment you submit it - no approval needed. Presented by {c.host}.
       </p>
       {state.submissionsOpen ? (
         <ChristmasEnterForm categories={c.categories} maxPhotos={c.maxPhotos} />

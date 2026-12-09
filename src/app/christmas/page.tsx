@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Camera, Vote, Sparkles, CalendarDays, Store, Star, Tag, Gift } from 'lucide-react'
 import { CHRISTMAS_CONFIG, getContestState } from '@/lib/christmas'
 import { getPublicEntries } from '@/lib/christmas-queries'
@@ -73,6 +74,35 @@ export default async function ChristmasPage() {
         </div>
       </section>
 
+      {/* Presented by the Legion post */}
+      <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#e6ddc8] bg-white px-5 py-4 text-center shadow-[0_10px_30px_rgba(20,52,42,0.06)] sm:flex-row sm:text-left">
+          <Image
+            src={c.hostLogo}
+            alt="American Legion Post 574"
+            width={500}
+            height={500}
+            priority
+            className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
+          />
+          <div>
+            <p className="text-xs uppercase tracking-[0.18em] text-[#b3202a]/80">Presented by</p>
+            <p className="font-christmas text-2xl leading-tight text-[#14342a] sm:text-3xl">{c.host}</p>
+            <p className="mt-0.5 text-sm text-[#5d7a6e]">
+              Moreno Valley&apos;s own American Legion post runs the contest and hands out the yard signs.
+            </p>
+          </div>
+          <a
+            href={c.hostUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-[#e6ddc8] px-4 py-2 text-sm font-semibold text-[#14342a] transition hover:border-[#d0342c] hover:text-[#b3202a] sm:ml-auto"
+          >
+            Follow Post 574 on Facebook
+          </a>
+        </div>
+      </section>
+
       {/* Map + voting */}
       <section id="map" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24">
         <ChristmasExplorer
@@ -102,7 +132,8 @@ export default async function ChristmasPage() {
         </div>
         <p className="mt-4 text-xs text-[#6c8779]">
           Winners announced {fmt(c.winnersAnnounced)}. Entries are anonymous by default. The only restriction is one entry per
-          address - everything else (contact info, exact address) stays private unless you opt in.
+          address - everything else (contact info, exact address) stays private unless you opt in. The contest is presented by{' '}
+          {c.host}.
         </p>
       </section>
 
@@ -167,7 +198,8 @@ export default async function ChristmasPage() {
           </div>
           <p className="mt-6 text-xs text-[#6c8779]">
             Local business? <Link className="underline" href="/submit">Get listed on MoVal Living</Link>. Looking for the
-            spooky stuff? <Link className="underline" href="/halloween">The 2026 Haunted Homes contest is archived here</Link>.
+            spooky stuff? <Link className="underline" href="/halloween">The 2026 Haunted Homes contest is archived here</Link>. The
+            Christmas contest is presented by <a className="underline" href={c.hostUrl} target="_blank" rel="noopener noreferrer">{c.host}</a>.
           </p>
         </div>
       </section>

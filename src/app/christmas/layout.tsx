@@ -6,11 +6,12 @@ const festive = Mountains_of_Christmas({ subsets: ['latin'], weight: ['400', '70
 export const metadata: Metadata = {
   title: 'MoVal Christmas Lights - Christmas Home Decorating Contest',
   description:
-    "Moreno Valley's Christmas home decorating contest. Add your house to the map in under a minute, then explore the best light displays in town and vote for your favorite.",
+    "Moreno Valley's Christmas home decorating contest, presented by American Legion Post 574. Add your house to the map in under a minute, then tour the best light displays and vote.",
   alternates: { canonical: 'https://www.moval.living/christmas' },
   openGraph: {
     title: 'MoVal Christmas Lights - Christmas Home Decorating Contest',
-    description: "Explore Moreno Valley's best Christmas light displays on the map and vote for your favorite. Add your own house in under a minute.",
+    description:
+      "Explore Moreno Valley's best Christmas light displays and vote for your favorite. Presented by American Legion Post 574. Add your own house in under a minute.",
     url: 'https://www.moval.living/christmas',
     type: 'website',
   },

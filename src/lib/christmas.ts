@@ -18,7 +18,10 @@
 export const CHRISTMAS_CONFIG = {
   title: 'MoVal Christmas Lights',
   year: 2026,
-  host: 'MoVal Living',
+  // The contest is presented by the Legion post; MoVal Living runs the site.
+  host: 'American Legion Post 574',
+  hostUrl: 'https://www.facebook.com/profile.php?id=61595164925011',
+  hostLogo: '/christmas/american-legion-post-574.png',
   // Entries (and voting) run together; both close end of day Dec 20.
   submissionsOpen: '2026-12-01T00:00:00-08:00',
   submissionsClose: '2026-12-20T23:59:59-08:00',
@@ -37,7 +40,9 @@ export const CHRISTMAS_CONFIG = {
     { place: '2nd Place', prize: 'Yard sign naming 2nd Place' },
     { place: '3rd Place', prize: 'Yard sign naming 3rd Place' },
   ] as { place: string; prize: string }[],
-  sponsors: [] as { name: string; url?: string }[],
+  sponsors: [
+    { name: 'American Legion Post 574', url: 'https://www.facebook.com/profile.php?id=61595164925011' },
+  ] as { name: string; url?: string }[],
   maxPhotos: 3,
   maxPhotoBytes: 10 * 1024 * 1024,
   participationSignLimit: 25,
