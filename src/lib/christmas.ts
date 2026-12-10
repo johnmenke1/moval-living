@@ -45,7 +45,6 @@ export const CHRISTMAS_CONFIG = {
   ] as { name: string; url?: string }[],
   maxPhotos: 3,
   maxPhotoBytes: 10 * 1024 * 1024,
-  participationSignLimit: 25,
   // Entries publish instantly; admin can still hide one after the fact.
   autoApprove: true,
 }

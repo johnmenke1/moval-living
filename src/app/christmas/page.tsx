@@ -89,7 +89,7 @@ export default async function ChristmasPage() {
             <p className="text-xs uppercase tracking-[0.18em] text-[#b3202a]/80">Presented by</p>
             <p className="font-christmas text-2xl leading-tight text-[#14342a] sm:text-3xl">{c.host}</p>
             <p className="mt-0.5 text-sm text-[#5d7a6e]">
-              Moreno Valley&apos;s own American Legion post runs the contest and hands out the yard signs.
+              Moreno Valley&apos;s own American Legion post runs the contest and provides the prizes.
             </p>
           </div>
           <a
@@ -140,7 +140,7 @@ export default async function ChristmasPage() {
       {/* Prizes */}
       {(c.prizes.length > 0 || c.sponsors.length > 0) && (
         <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4">
             {c.prizes.length > 0 && (
               <div className="rounded-2xl border border-[#e6ddc8] bg-white p-6">
                 <h2 className="font-christmas text-3xl text-[#b3202a] mb-3">Prizes</h2>
@@ -151,13 +151,6 @@ export default async function ChristmasPage() {
                 </ul>
               </div>
             )}
-            <div className="rounded-2xl border border-[#e6ddc8] bg-white p-6">
-              <h2 className="font-christmas text-3xl text-[#b3202a] mb-3">Just for entering</h2>
-              <p className="text-sm text-[#4a6a5c]">
-                The first {c.participationSignLimit} homes to register receive a free competition
-                participation sign for their yard. Add your house early to claim yours.
-              </p>
-            </div>
           </div>
           {c.sponsors.length > 0 && (
             <div className="mt-4 rounded-2xl border border-[#e6ddc8] bg-white p-6">
