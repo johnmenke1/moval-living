@@ -58,6 +58,12 @@ jobs:
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # The API token can see more than one account (this repo's token is
+          # shared with the ngpsanitation account). Without an explicit account
+          # id `cf deploy` aborts in non-interactive mode with "More than one
+          # account available but unable to select one". moval-living lives in
+          # john@menke.re's account.
+          CLOUDFLARE_ACCOUNT_ID: 11b8124c9cedebbd25c5a4e61b99bc36
           NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
         run: pnpm run deploy:vinext
