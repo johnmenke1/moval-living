@@ -36,6 +36,11 @@ export default defineConfig({
       TRESTLE_CLIENT_ID: bindings.secret(),
       TRESTLE_CLIENT_SECRET: bindings.secret(),
       TURNSTILE_SECRET_KEY: bindings.secret(),
+      // Where the Christmas entry route sends its "new house submitted" heads-up.
+      // The value lives in the Worker secret store (not here); without it the
+      // route silently skips the notify branch and Johnny never hears about
+      // an entry. Set with: wrangler secret put ADMIN_NOTIFY_EMAIL.
+      ADMIN_NOTIFY_EMAIL: bindings.secret(),
       MEDIA: bindings.r2({ name: "moval-media" }),
       // Points at the moval VPS Postgres (pg-vps.headsupcrm.com/neondb, user
       // neondb_app). The previous id (c72fb43ec1a24cdca0bde62b4b066636) was

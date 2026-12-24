@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "render-og-cards": "node scripts/render-og-cards.mjs",
+    "invalidate:article-cache": "node scripts/invalidate-article-cache.mjs",
     "test:db": "vitest run --config vitest.db.config.ts",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",

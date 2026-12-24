@@ -23,6 +23,10 @@ node_modules/
 # Each file is one-shot (a workflow input or output) so they don't belong
 # in version control.
 /scratch/
+# Local scratch dir used by the article publishing + cache-invalidation
+# scripts (rendered crops, saved HTML, one-off publish helpers). Never
+# part of the build — keep it out of version control.
+/cache/
 .vercel
 .env*.local
 .env*.bak*
