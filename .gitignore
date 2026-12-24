@@ -5,6 +5,13 @@ node_modules/
 .env.test
 .env.stripe-prices
 .env.prod   # vercel env pull output
+# `vercel env pull .env.live --environment production` output. Tracked by
+# accident since commit a731be0, so it carries live secrets (DB URL, AWS SES
+# keys, Stripe secret, Meta app secret) in a PUBLIC repo. Nothing in the
+# Next.js build reads it (Next only auto-loads .env/.env.local/.env.production);
+# only the local one-off scripts in scripts/ read it from disk. Untracked
+# 2026-12-23 — keep it that way and never stage it.
+.env.live
 
 # Diagnostic / one-off scratch files
 /check-db.js
@@ -19,6 +26,11 @@ node_modules/
 # the manifest is no longer useful. Kept out of the repo so it doesn't go
 # stale in version control.
 /scripts/_dead-photos-manifest.json
+# One-off DB inspection / migration helpers written during a single session.
+# They target a specific host and are not part of the build.
+/scripts/inspect-db-targets.mjs
+/scripts/inspect-db-targets2.mjs
+/scripts/apply-christmas-sql.mjs
 # Session scratch — CSVs exported for AI lookups, raw input files, etc.
 # Each file is one-shot (a workflow input or output) so they don't belong
 # in version control.

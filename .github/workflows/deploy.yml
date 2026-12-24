@@ -71,10 +71,24 @@ jobs:
       - name: Smoke test
         run: |
           sleep 15
+          # The Worker origin (workers.dev) is the reliable health signal. The
+          # custom domain sits behind Cloudflare's edge, and GitHub Actions
+          # runner IPs (Azure ranges) are frequently answered with a 403
+          # browser-integrity challenge even though real visitors get 200.
+          # So: origin = hard pass/fail, custom domain = informational.
+          origin="https://moval-living.john-11b.workers.dev"
+          for path in / /best-of /deals /events /halloween; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$origin$path")
+            echo "  $code  $origin$path"
+            if [ "$code" != "200" ]; then
+              echo "::error::Smoke test failed for $path (got $code)"
+              exit 1
+            fi
+          done
           for path in / /best-of /deals /events /halloween; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.moval.living$path")
             echo "  $code  https://www.moval.living$path"
             if [ "$code" != "200" ]; then
-              echo "::warning::Smoke test failed for $path (got $code)"
+              echo "::warning::Custom domain returned $code for $path (edge-level block or transient — the origin check above is the real signal)"
             fi
           done
