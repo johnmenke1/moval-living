@@ -41,21 +41,17 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
   const { data: session } = useSession()
   const router = useRouter()
 
-  const [loading, setLoading] = useState<'featured-monthly' | 'featured-yearly' | 'expert-monthly' | 'expert-yearly' | null>(null)
+  const [loading, setLoading] = useState<`${'featured' | 'showcase' | 'expert'}-${'monthly' | 'yearly'}` | null>(null)
 
   const handleUpgrade = async (
-    tier: 'featured' | 'expert',
+    tier: 'featured' | 'showcase' | 'expert',
     interval: 'monthly' | 'yearly'
   ) => {
     if (!session) {
       router.push('/login?callbackUrl=/pricing')
       return
     }
-    const key = `${tier}-${interval}` as
-      | 'featured-monthly'
-      | 'featured-yearly'
-      | 'expert-monthly'
-      | 'expert-yearly'
+    const key = `${tier}-${interval}` as const
     setLoading(key)
     try {
       const res = await fetch(`/api/stripe/checkout?interval=${interval}&tier=${tier}`, {
@@ -84,15 +80,16 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
             Simple, transparent pricing
           </h1>
           <p className="text-white/85 text-lg max-w-xl mx-auto">
-            Start free. Upgrade to Featured when you&apos;re ready. Go Expert Partner when
-            you want a real ongoing local PR engine.
+            Start free. Upgrade to Featured when you&apos;re ready, become a Showcase Partner
+            to promote your events and specials, or go Expert Partner for a real ongoing local
+            PR engine.
           </p>
         </div>
       </div>
 
       {/* Pricing Cards */}
       <div className="container-max py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
           {/* Free */}
           <div className="bg-white rounded-2xl border border-slate-200 p-7">
             <h2 className="text-2xl font-bold text-[#1a2e35] mb-2">Free</h2>
@@ -160,6 +157,86 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
             )}
           </div>
 
+          {/* Showcase Partner */}
+          <div className="bg-white rounded-2xl border-2 border-sky-600 p-7 relative" data-testid="pricing-showcase">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+              <span className="bg-sky-700 text-white text-sm font-bold px-4 py-1 rounded-full whitespace-nowrap">
+                Events &amp; specials
+              </span>
+            </div>
+            <h2 className="text-2xl font-bold text-[#1a2e35] mb-2 flex items-center gap-2">
+              <Megaphone className="w-6 h-6 text-sky-700" />
+              Showcase Partner
+            </h2>
+            <p className="text-[#5a6c72] mb-6 text-sm">
+              Put your events and specials in front of the whole Valley. No category limit.
+            </p>
+            <div className="mb-6">
+              <span className="text-5xl font-bold text-[#1a2e35]">$99</span>
+              <span className="text-[#5a6c72]">/mo</span>
+              <div className="text-xs text-[#5a6c72] mt-1">
+                or $799/yr{' '}
+                <span className="text-sky-700 font-bold">(save $389)</span>
+              </div>
+            </div>
+
+            <ul className="space-y-2 mb-6 text-sm">
+              <li className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+                <span>Everything in <strong>Featured</strong></span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+                <span>Your events and specials on the home page</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+                <span>Partner badge on your listing and your events</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+                <span>Your events ranked ahead on the events calendar</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-sky-700 flex-shrink-0 mt-0.5" />
+                <span>Upcoming events on your business page</span>
+              </li>
+            </ul>
+
+            {session ? (
+              <div className="space-y-2">
+                <button
+                  onClick={() => handleUpgrade('showcase', 'monthly')}
+                  disabled={!!loading}
+                  className="block w-full py-3 px-6 text-center rounded-lg bg-sky-700 text-white font-semibold hover:bg-sky-800 transition-colors disabled:opacity-50"
+                >
+                  {loading === 'showcase-monthly' ? 'Redirecting...' : 'Start Monthly — $99'}
+                </button>
+                <button
+                  onClick={() => handleUpgrade('showcase', 'yearly')}
+                  disabled={!!loading}
+                  className="block w-full py-3 px-6 text-center rounded-lg border-2 border-sky-700 text-sky-700 font-semibold hover:bg-sky-50 transition-colors disabled:opacity-50"
+                >
+                  {loading === 'showcase-yearly' ? 'Redirecting...' : 'Start Yearly — $799'}
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login?callbackUrl=/pricing"
+                className="block w-full py-3 px-6 text-center rounded-lg bg-sky-700 text-white font-semibold hover:bg-sky-800 transition-colors"
+              >
+                Log In to Upgrade
+              </Link>
+            )}
+
+            <Link
+              href="/partners#showcase"
+              className="block mt-3 text-center text-xs text-[#007a7f] hover:underline"
+            >
+              How Showcase Partner works →
+            </Link>
+          </div>
+
           {/* Expert Partner */}
           <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-2xl border-2 border-amber-400 p-7 relative shadow-lg">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2">
@@ -189,7 +266,7 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
             <ul className="space-y-2 mb-6 text-sm">
               <li className="flex items-start gap-2">
                 <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                <span>Everything in <strong>Featured</strong></span>
+                <span><strong>Everything in Showcase Partner, plus</strong></span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -198,10 +275,6 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
               <li className="flex items-start gap-2">
                 <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <span>Social promotion across our channels</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                <span>Newsletter placement each month</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -255,39 +328,46 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
           </div>
         )}
 
-        {/* Feature Table (Featured vs Expert Partner summary) */}
+        {/* Feature Table (Free, Featured, Showcase Partner, Expert Partner) */}
         <div className="max-w-5xl mx-auto mt-16 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="grid grid-cols-4 gap-4 p-6 bg-slate-50 border-b border-slate-100">
+          <div className="grid grid-cols-5 gap-2 sm:gap-4 p-4 sm:p-6 bg-slate-50 border-b border-slate-100">
             <div className="text-sm font-medium text-[#5a6c72]" />
             <div className="text-center">
-              <p className="font-bold text-[#1a2e35]">Free</p>
+              <p className="font-bold text-[#1a2e35] text-xs sm:text-base">Free</p>
             </div>
             <div className="text-center">
-              <p className="font-bold text-[#007a7f]">⭐ Featured</p>
+              <p className="font-bold text-[#007a7f] text-xs sm:text-base">⭐ Featured</p>
             </div>
             <div className="text-center">
-              <p className="font-bold text-amber-700">✨ Expert Partner</p>
+              <p className="font-bold text-sky-700 text-xs sm:text-base">🌟 Showcase</p>
+            </div>
+            <div className="text-center">
+              <p className="font-bold text-amber-700 text-xs sm:text-base">✨ Expert</p>
             </div>
           </div>
           {[
-            { label: 'Basic listing', vals: [true, true, true] },
-            { label: 'Contact info & map', vals: [true, true, true] },
-            { label: 'Reviews & ratings', vals: [true, true, true] },
-            { label: 'Featured badge', vals: [false, true, true] },
-            { label: 'Homepage featured section', vals: [false, true, true] },
-            { label: 'Priority search ranking', vals: [false, true, true] },
-            { label: 'Up to 10 photos', vals: [false, true, true] },
-            { label: 'Coupons & deals', vals: [false, true, true] },
-            { label: 'Monthly feature story', vals: [false, false, true] },
-            { label: 'Social promotion', vals: [false, false, true] },
-            { label: 'Newsletter placement', vals: [false, false, true] },
-            { label: 'Lead capture on partner page', vals: [false, false, true] },
-            { label: 'Monthly performance recap', vals: [false, false, true] },
+            { label: 'Basic listing', vals: [true, true, true, true] },
+            { label: 'Contact info & map', vals: [true, true, true, true] },
+            { label: 'Reviews & ratings', vals: [true, true, true, true] },
+            { label: 'Featured badge', vals: [false, true, true, true] },
+            { label: 'Homepage featured section', vals: [false, true, true, true] },
+            { label: 'Priority search ranking', vals: [false, true, true, true] },
+            { label: 'Up to 10 photos', vals: [false, true, true, true] },
+            { label: 'Coupons & deals', vals: [false, true, true, true] },
+            { label: 'Events & specials on the home page', vals: [false, false, true, true] },
+            { label: 'Partner badge', vals: [false, false, true, true] },
+            { label: 'Events ranked ahead on the calendar', vals: [false, false, true, true] },
+            { label: 'Upcoming events on your business page', vals: [false, false, true, true] },
+            { label: 'No category limit', vals: [false, false, true, false] },
+            { label: 'Monthly feature story', vals: [false, false, false, true] },
+            { label: 'Social promotion', vals: [false, false, false, true] },
+            { label: 'Lead capture on partner page', vals: [false, false, false, true] },
+            { label: 'Monthly performance recap', vals: [false, false, false, true] },
           ].map((feature, i) => (
             <div
               key={feature.label}
               className={clsx(
-                'grid grid-cols-4 gap-4 p-4 items-center text-sm',
+                'grid grid-cols-5 gap-2 sm:gap-4 p-3 sm:p-4 items-center text-xs sm:text-sm',
                 i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'
               )}
             >
@@ -298,7 +378,7 @@ export default function PricingPageClient({ initialCategory }: PricingPageClient
                     <Check
                       className={clsx(
                         'w-5 h-5 mx-auto',
-                        j === 2 ? 'text-amber-600' : 'text-green-500'
+                        j === 3 ? 'text-amber-600' : j === 2 ? 'text-sky-700' : 'text-green-500'
                       )}
                     />
                   ) : (
