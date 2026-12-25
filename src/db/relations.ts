@@ -18,6 +18,7 @@ export const businessRelations = relations(business, ({ one, many }) => ({
 	audits: many(businessAudit),
 	events: many(event),
 	deals: many(deal),
+	spotlights: many(guestPost),
 }))
 
 export const venueRelations = relations(venue, ({ many }) => ({
@@ -72,6 +73,7 @@ export const eventRelations = relations(event, ({ one, many }) => ({
 	venue: one(venue, { fields: [event.venueId], references: [venue.id] }),
 	submissions: many(submission, { relationName: "SubmissionToEvent" }),
 	attendees: many(eventAttendee),
+	spotlights: many(guestPost),
 }))
 
 export const eventAttendeeRelations = relations(eventAttendee, ({ one }) => ({
@@ -109,6 +111,8 @@ export const guestAuthorRelations = relations(guestAuthor, ({ one, many }) => ({
 
 export const guestPostRelations = relations(guestPost, ({ one }) => ({
 	author: one(guestAuthor, { fields: [guestPost.authorId], references: [guestAuthor.id] }),
+	business: one(business, { fields: [guestPost.businessId], references: [business.id] }),
+	event: one(event, { fields: [guestPost.eventId], references: [event.id] }),
 }))
 
 export const expertPartnerLeadRelations = relations(expertPartnerLead, ({ one }) => ({

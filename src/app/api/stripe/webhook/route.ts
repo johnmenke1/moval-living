@@ -3,12 +3,14 @@ import { getStripe } from '@/lib/stripe'
 import { eq } from 'drizzle-orm'
 import { db, business, requireRow } from '@/db'
 import Stripe from 'stripe'
+import { CHECKOUT_TIER_TO_BUSINESS_TIER, isPaidTier, type CheckoutTier } from '@/lib/tiers'
+import { subscriptionPeriodEnd } from '@/lib/stripe-subscription'
 type Tier = typeof business.$inferSelect['tier']
 
 /**
- * Stripe webhook handler — supports both Featured and Expert Partner tiers.
+ * Stripe webhook handler — Featured, Showcase Partner and Expert Partner tiers.
  *
- * The checkout route embeds `tier` ('featured' | 'expert') in both the
+ * The checkout route embeds `tier` ('featured' | 'showcase' | 'expert') in both the
  * session metadata AND the subscription metadata. We use that to decide
  * which tier to set on the Business row. This means we DON'T need a
  * per-tier product/price lookup table.
@@ -17,19 +19,16 @@ type Tier = typeof business.$inferSelect['tier']
  * we also flip `isExpertPartner = false` so the badge disappears from the
  * listing until Johnny manually re-enrolls the business.
  *
- * On the FIRST transition to a premium tier (FEATURED or EXPERT_PARTNER),
+ * On the FIRST transition to a paid tier (FEATURED, SHOWCASE_PARTNER or EXPERT_PARTNER),
  * we stamp `featuredAt` so the homepage "X just upgraded" ticker has data
  * to surface. Idempotent: only set when featuredAt is currently null, so
  * renewals and re-subscriptions don't bump the timestamp.
  */
 
-const EXPERT_PRICE_IDS = new Set([
-  process.env.STRIPE_PRICE_EXPERT_MONTHLY,
-  process.env.STRIPE_PRICE_EXPERT_YEARLY,
-].filter(Boolean))
-
 function resolveTierFromMetadata(tier: string | undefined): Tier {
-  return tier === 'expert' ? 'EXPERT_PARTNER' : 'FEATURED'
+  return tier && tier in CHECKOUT_TIER_TO_BUSINESS_TIER
+    ? CHECKOUT_TIER_TO_BUSINESS_TIER[tier as CheckoutTier]
+    : 'FEATURED'
 }
 
 export async function POST(req: NextRequest) {
@@ -76,7 +75,7 @@ export async function POST(req: NextRequest) {
         const shouldStampFeaturedAt =
           !!existing &&
           !existing.featuredAt &&
-          (newTier === 'FEATURED' || newTier === 'EXPERT_PARTNER')
+          isPaidTier(newTier)
 
         requireRow(
           await db
@@ -86,7 +85,8 @@ export async function POST(req: NextRequest) {
               stripeCustomerId: session.customer as string,
               stripeSubscriptionId: sub.id as string,
               subscriptionStatus: sub.status as string,
-              subscriptionCurrentPeriodEnd: new Date((sub.billing_period_end as number) * 1000),
+              // Read from the subscription items; see src/lib/stripe-subscription.ts.
+              subscriptionCurrentPeriodEnd: subscriptionPeriodEnd(subscription),
               ...(isExpert ? { isExpertPartner: true } : {}),
               ...(shouldStampFeaturedAt ? { featuredAt: new Date() } : {}),
             })
@@ -109,9 +109,7 @@ export async function POST(req: NextRequest) {
         const isActive = ['active', 'trialing'].includes(subRaw.status)
         const tier = isActive ? resolveTierFromMetadata(tierMeta) : ('FREE' as Tier)
         const isExpert = tier === 'EXPERT_PARTNER'
-        // Stripe.Subscription doesn't expose billing_period_end as a typed
-        // property in current @stripe/stripe-js typings; cast for the cast.
-        const periodEnd = (subRaw as unknown as { billing_period_end?: number }).billing_period_end
+        const periodEnd = subscriptionPeriodEnd(subRaw)
 
         requireRow(
           await db
@@ -119,7 +117,7 @@ export async function POST(req: NextRequest) {
             .set({
               tier,
               subscriptionStatus: subRaw.status,
-              subscriptionCurrentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
+              subscriptionCurrentPeriodEnd: periodEnd,
               ...(isExpert ? { isExpertPartner: true } : { isExpertPartner: false }),
             })
             .where(eq(business.id, businessId))

@@ -4,10 +4,11 @@ import { db, business as businessTable, requireRow } from '@/db'
 import { auth } from '@/auth'
 import { z } from 'zod'
 import { revalidateBusinessData } from '@/lib/revalidate'
+import { BUSINESS_TIERS, isPaidTier } from '@/lib/tiers'
 
 const updateSchema = z.object({
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
-  tier: z.enum(['FREE', 'FEATURED', 'EXPERT_PARTNER']).optional(),
+  tier: z.enum(BUSINESS_TIERS).optional(),
   categoryId: z.string().optional(),
   googleBusiness: z.string().nullable().optional(),
   googleRating: z.number().min(0).max(5).nullable().optional(),
@@ -68,7 +69,7 @@ export async function PATCH(
   // If the admin is bumping tier to a premium tier, stamp featuredAt on
   // first transition (idempotent — only set if currently null). This
   // mirrors the Stripe webhook logic so both paths produce the same UX.
-  if (parsed.data.tier && (parsed.data.tier === 'FEATURED' || parsed.data.tier === 'EXPERT_PARTNER')) {
+  if (parsed.data.tier && isPaidTier(parsed.data.tier)) {
     const existing = await db.query.business.findFirst({
       where: eq(businessTable.id, id),
       columns: { featuredAt: true },

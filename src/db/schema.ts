@@ -12,7 +12,7 @@ export const postStatus = pgEnum("PostStatus", ['PENDING', 'APPROVED', 'REJECTED
 export const status = pgEnum("Status", ['PENDING', 'APPROVED', 'REJECTED'])
 export const submissionSource = pgEnum("SubmissionSource", ['INSTAGRAM', 'FACEBOOK', 'OTHER'])
 export const submissionStatus = pgEnum("SubmissionStatus", ['PENDING', 'APPROVED', 'REJECTED', 'DUPLICATE'])
-export const tier = pgEnum("Tier", ['FREE', 'FEATURED', 'EXPERT_PARTNER'])
+export const tier = pgEnum("Tier", ['FREE', 'FEATURED', 'SHOWCASE_PARTNER', 'EXPERT_PARTNER'])
 export const userRole = pgEnum("UserRole", ['USER', 'ADMIN'])
 export const venueTag = pgEnum("VenueTag", ['FOX_RIVERSIDE', 'RIVERSIDE_MUNICIPAL_AUDITORIUM', 'RIVERSIDE_CONVENTION_CENTER', 'UCR', 'CBU', 'RIVERSIDE_ART_MUSEUM', 'RIVERSIDE_METROPOLITAN_MUSEUM', 'REDLANDS_BOWL', 'REDLANDS_THEATER_FESTIVAL', 'MOVAL_HIGH_SCHOOL', 'OTHER'])
 
@@ -364,6 +364,7 @@ export const event = pgTable("Event", {
 	zip: text(),
 	heroImageUrl: text(),
 	ticketUrl: text(),
+	priceText: text(),
 	isFree: boolean().default(false).notNull(),
 	esEnEspanol: boolean().default(false).notNull(),
 	tier: eventTier().default('STANDARD').notNull(),
@@ -604,9 +605,13 @@ export const guestPost = pgTable("GuestPost", {
 	faqItems: jsonb().default([]),
 	outingPhotos: jsonb().default([]).notNull(),
 	youtubeVideoId: text(),
+	businessId: text(),
+	eventId: text(),
 	createdAt: timestamp({ precision: 3, mode: 'date' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 	updatedAt: timestamp({ precision: 3, mode: 'date' }).$defaultFn(() => new Date()).$onUpdate(() => new Date()).notNull(),
 }, (table) => [
+	index("GuestPost_businessId_idx").using("btree", table.businessId.asc().nullsLast()),
+	index("GuestPost_eventId_idx").using("btree", table.eventId.asc().nullsLast()),
 	index("GuestPost_authorId_publishedAt_idx").using("btree", table.authorId.asc().nullsLast(), table.publishedAt.desc().nullsFirst()),
 	index("GuestPost_postType_publishedAt_idx").using("btree", table.postType.asc().nullsLast(), table.publishedAt.desc().nullsFirst()),
 	uniqueIndex("GuestPost_slug_key").using("btree", table.slug.asc().nullsLast()),
@@ -616,6 +621,16 @@ export const guestPost = pgTable("GuestPost", {
 			foreignColumns: [guestAuthor.id],
 			name: "GuestPost_authorId_fkey"
 		}).onUpdate("cascade").onDelete("cascade"),
+	foreignKey({
+			columns: [table.businessId],
+			foreignColumns: [business.id],
+			name: "GuestPost_businessId_fkey"
+		}).onUpdate("cascade").onDelete("set null"),
+	foreignKey({
+			columns: [table.eventId],
+			foreignColumns: [event.id],
+			name: "GuestPost_eventId_fkey"
+		}).onUpdate("cascade").onDelete("set null"),
 ]);
 
 export const expertPartnerLead = pgTable("ExpertPartnerLead", {

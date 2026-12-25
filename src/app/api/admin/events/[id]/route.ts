@@ -4,6 +4,7 @@ import { auth } from '@/auth'
 import { eq } from 'drizzle-orm'
 import { db, business, event as eventTable, venue, requireRow } from '@/db'
 import { revalidateEventData } from '@/lib/revalidate'
+import { cleanPriceText } from '@/lib/event-price'
 
 // Event metadata that admins can edit. Slug, source fields, and id are immutable.
 // Keep enum values in sync with src/db/schema.ts.
@@ -56,6 +57,8 @@ const schema = z
         'Must be a valid http(s) URL'
       ),
     tier: eventTierEnum,
+    // Free-text fee ("$15 at the door"). Null or empty clears it.
+    priceText: z.string().max(200).nullable().optional(),
     venueName: z.string().trim().max(200).nullable(),
     // FK into the canonical Venue table. Null = no link. When set, we
     // also overwrite venueName/address/city/state/zip with the Venue's
@@ -173,6 +176,7 @@ export async function PATCH(
         isFree: data.isFree,
         esEnEspanol: data.esEnEspanol,
         ticketUrl: data.ticketUrl,
+        ...(data.priceText !== undefined ? { priceText: cleanPriceText(data.priceText) } : {}),
         tier: data.tier,
         // Resolve venue fields. Three cases:
         //   1. data.venueId undefined (omitted) — leave as admin typed

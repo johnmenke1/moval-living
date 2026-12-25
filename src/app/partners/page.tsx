@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { and, asc, eq } from 'drizzle-orm'
 import { db, business as businessTable, category as categoryTable } from '@/db'
-import { Sparkles, Check, Clock } from 'lucide-react'
+import { Sparkles, Check, Clock, Megaphone } from 'lucide-react'
 import { ExpertPartnerBadge } from '@/components/business/ExpertPartnerBadge'
 
 export const metadata: Metadata = {
   title: 'Moreno Valley Expert Partners — moval.living',
   description:
-    'One business per category gets featured, interviewed, and promoted across moval.living, our social channels, and our newsletter every month.',
+    'One business per category gets featured, interviewed, and promoted across moval.living and our social channels every month. Showcase Partners put their events and specials on the home page.',
   alternates: { canonical: 'https://www.moval.living/partners' },
 }
 
@@ -63,8 +63,8 @@ export default async function PartnersPage() {
           </h1>
           <p className="text-white/85 text-lg max-w-2xl mx-auto">
             Real local exposure, every month. One business per category gets featured,
-            interviewed, and promoted across moval.living, our social channels, and our
-            newsletter — a true ongoing local PR engine, not a directory ad.
+            interviewed, and promoted across moval.living and our social channels — a
+            true ongoing local PR engine, not a directory ad.
           </p>
         </div>
       </section>
@@ -221,12 +221,12 @@ export default async function PartnersPage() {
                 body: 'Every feature story shared across moval.living social accounts — likes, shares, dedicated intro post.',
               },
               {
-                title: 'Newsletter Placement',
-                body: 'Your story goes to our weekly newsletter subscribers the week it publishes.',
+                title: 'Showcase Partner Included',
+                body: 'Your events and specials on the home page, a Partner badge and calendar ranking — a $99/mo value, bundled in.',
               },
               {
                 title: 'Monthly Performance Recap',
-                body: 'A one-page summary of story views, newsletter opens, and listing clicks — see exactly what your placement is doing.',
+                body: 'A one-page summary of story views and listing clicks — see exactly what your placement is doing.',
               },
             ].map((feat) => (
               <div
@@ -248,6 +248,64 @@ export default async function PartnersPage() {
               className="inline-block px-8 py-3 bg-[#007a7f] text-white font-semibold rounded-lg hover:bg-[#006a70] text-lg"
             >
               See Pricing &amp; Claim Your Category →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Showcase Partner explainer */}
+      <section id="showcase" className="py-16" data-testid="showcase-explainer">
+        <div className="container-max max-w-5xl mx-auto">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-sm font-semibold text-sky-800">
+              <Megaphone className="h-4 w-4" aria-hidden />
+              Showcase Partner — $99/mo or $799/yr
+            </div>
+            <h2 className="mt-4 text-3xl font-bold text-[#1a2e35]">Have an event or a special? Showcase it.</h2>
+            <p className="mt-3 text-[#5a6c72]">
+              Showcase Partner is for businesses with something coming up: a weekly night, a tasting, a
+              class, a sale. It sits between Featured and Expert Partner, includes everything in Featured,
+              and has no category limit, so it is open to every business, not one per category.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: 'On the home page',
+                body: 'Your next event in the coming two weeks, or a current deal, or your latest spotlight story, in the Partner Events & Specials section right under the search, with a Watch button when there is a video.',
+              },
+              {
+                title: 'On the calendar',
+                body: 'A Partner badge, and your events rank ahead of regular listings on the events calendar. Partners also get their own filter: /events?partner=1.',
+              },
+              {
+                title: 'On your listing',
+                body: 'Your upcoming events and spotlight story show on your business page, with the fee or price you want people to see.',
+              },
+            ].map((item) => (
+              <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-6">
+                <div className="mb-2 flex items-start gap-2">
+                  <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-sky-700" />
+                  <h3 className="font-bold text-[#1a2e35]">{item.title}</h3>
+                </div>
+                <p className="pl-7 text-sm text-[#5a6c72]">{item.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-[#5a6c72]">
+            Events are added by our team: submit yours at{' '}
+            <Link href="/submit/event" className="text-[#007a7f] hover:underline">/submit/event</Link>{' '}
+            and we link it to your business. Expert Partner includes all of this, plus the monthly feature story.
+          </p>
+
+          <div className="mt-8 text-center">
+            <Link
+              href="/pricing"
+              className="inline-block rounded-lg bg-sky-700 px-8 py-3 text-lg font-semibold text-white hover:bg-sky-800"
+            >
+              Become a Showcase Partner →
             </Link>
           </div>
         </div>

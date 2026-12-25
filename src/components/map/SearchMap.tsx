@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
+import { isPaidTier, tierLabel } from '@/lib/tiers'
 
 export interface SearchBusinessMapItem {
   id: string
@@ -291,6 +292,9 @@ function markerPriority(b: SearchBusinessMapItem): { tier: 'expert' | 'featured'
   if (b.isExpertPartner || b.tier === 'EXPERT_PARTNER' || b.foundingPartnerSince) {
     return { tier: 'expert', scale: 14 }
   }
+  if (b.tier === 'SHOWCASE_PARTNER') {
+    return { tier: 'featured', scale: 13 }
+  }
   if (b.tier === 'FEATURED') {
     return { tier: 'featured', scale: 12 }
   }
@@ -334,7 +338,7 @@ function infoHtml(b: SearchBusinessMapItem): string {
   const elevClass =
     b.isExpertPartner || b.tier === 'EXPERT_PARTNER'
       ? 'amber'
-      : b.tier === 'FEATURED'
+      : isPaidTier(b.tier)
         ? 'orange'
         : b.isBestOfWinner
           ? 'teal'
@@ -342,8 +346,8 @@ function infoHtml(b: SearchBusinessMapItem): string {
 
   const badgeText = b.isExpertPartner || b.tier === 'EXPERT_PARTNER'
     ? b.foundingPartnerSince ? 'Founding Expert Partner' : 'Expert Partner'
-    : b.tier === 'FEATURED'
-      ? 'Featured'
+    : isPaidTier(b.tier)
+      ? tierLabel(b.tier)
       : b.isBestOfWinner
         ? 'Best of MoVal'
         : b.category.name

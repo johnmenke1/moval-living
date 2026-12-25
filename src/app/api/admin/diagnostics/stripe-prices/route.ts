@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { getStripe } from '@/lib/stripe'
+import { EXPECTED_AMOUNT_CENTS, STRIPE_PRICE_ENV, type BillingInterval } from '@/lib/stripe-prices'
+import type { CheckoutTier } from '@/lib/tiers'
 
 /**
  * POST /api/admin/diagnostics/stripe-prices
@@ -19,11 +21,19 @@ export async function POST(_req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const prices = {
-    featured_monthly: process.env.STRIPE_PRICE_MONTHLY,
-    featured_yearly: process.env.STRIPE_PRICE_YEARLY,
-    expert_monthly: process.env.STRIPE_PRICE_EXPERT_MONTHLY,
-    expert_yearly: process.env.STRIPE_PRICE_EXPERT_YEARLY,
+  // One entry per tier and interval (featured, showcase, expert x monthly, yearly): the price ID from
+  // its env var, plus the amount and interval it must have.
+  const tiers = Object.keys(STRIPE_PRICE_ENV) as CheckoutTier[]
+  const intervals: BillingInterval[] = ['monthly', 'yearly']
+  const prices: Record<string, string | undefined> = {}
+  const expected: Record<string, { cents: number; interval: 'month' | 'year'; envVar: string }> = {}
+  for (const tier of tiers) {
+    for (const interval of intervals) {
+      const key = `${tier}_${interval}`
+      const envVar = STRIPE_PRICE_ENV[tier][interval]
+      prices[key] = process.env[envVar]
+      expected[key] = { cents: EXPECTED_AMOUNT_CENTS[tier][interval], interval: interval === 'monthly' ? 'month' : 'year', envVar }
+    }
   }
 
   const results: Record<string, {
@@ -34,6 +44,10 @@ export async function POST(_req: NextRequest) {
     interval?: string
     active?: boolean
     errorCode?: string
+    envVar?: string
+    /** True when Stripe's amount and billing interval are what this tier should charge. */
+    matchesExpected?: boolean
+    expected?: string
   }> = {}
 
   const stripe = getStripe()
@@ -42,32 +56,43 @@ export async function POST(_req: NextRequest) {
       results[key] = {
         envValue: undefined,
         valid: false,
-        detail: 'env var not set',
+        envVar: expected[key].envVar,
+        detail: `env var ${expected[key].envVar} not set`,
       }
       continue
     }
     try {
       const price = await stripe.prices.retrieve(id)
+      const want = expected[key]
+      const matches = price.unit_amount === want.cents && price.recurring?.interval === want.interval && price.currency === 'usd'
       results[key] = {
         envValue: id,
         valid: true,
+        envVar: want.envVar,
         amount: `${(price.unit_amount ?? 0) / 100} ${price.currency?.toUpperCase()}`,
         interval: price.recurring?.interval ?? 'one-time',
         active: price.active,
-        detail: price.active ? 'valid' : 'valid but inactive — reactivate in Stripe Dashboard',
+        matchesExpected: matches,
+        expected: `${want.cents / 100} USD per ${want.interval}`,
+        detail: !price.active
+          ? 'valid but inactive — reactivate in Stripe Dashboard'
+          : matches
+            ? 'valid'
+            : `valid, but it does not charge ${want.cents / 100} USD per ${want.interval}. Wrong price copied into ${want.envVar}?`,
       }
     } catch (err) {
       const e = err as Error & { raw?: { code?: string; message?: string } }
       results[key] = {
         envValue: id,
         valid: false,
+        envVar: expected[key].envVar,
         errorCode: e.raw?.code,
         detail: e.raw?.message ?? e.message,
       }
     }
   }
 
-  const allValid = Object.values(results).every((r) => r.valid)
+  const allValid = Object.values(results).every((r) => r.valid && r.active !== false && r.matchesExpected !== false)
   const allSet = Object.values(results).every((r) => r.envValue)
 
   return NextResponse.json({

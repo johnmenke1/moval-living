@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { tierRank, type BusinessTier } from '@/lib/tiers'
 import {
   Star,
   Mail,
@@ -25,7 +26,7 @@ interface ClaimedBusiness {
   slug: string
   name: string
   tagline: string | null
-  tier: 'FREE' | 'FEATURED' | 'EXPERT_PARTNER'
+  tier: BusinessTier
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
   city: string
   state: string
@@ -52,7 +53,7 @@ type SortKey = 'claimedAt' | 'name' | 'city' | 'tier'
 
 export default function ClaimedBusinessesClient({ businesses, counts }: Props) {
   const [search, setSearch] = useState('')
-  const [tierFilter, setTierFilter] = useState<'ALL' | 'FEATURED' | 'EXPERT_PARTNER' | 'FREE'>('ALL')
+  const [tierFilter, setTierFilter] = useState<'ALL' | BusinessTier>('ALL')
   const [sortKey, setSortKey] = useState<SortKey>('claimedAt')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
 
@@ -86,8 +87,7 @@ export default function ClaimedBusinessesClient({ businesses, counts }: Props) {
         cmp = a.city.localeCompare(b.city)
       } else if (sortKey === 'tier') {
         // Heavier tier first on asc; flip direction handled below.
-        const weight = { FREE: 0, FEATURED: 1, EXPERT_PARTNER: 2 } as const
-        cmp = weight[a.tier] - weight[b.tier]
+        cmp = tierRank(a.tier) - tierRank(b.tier)
       }
       return sortDir === 'asc' ? cmp : -cmp
     })
@@ -106,6 +106,9 @@ export default function ClaimedBusinessesClient({ businesses, counts }: Props) {
   const tierBadge = (b: ClaimedBusiness) => {
     if (b.isExpertPartner || b.tier === 'EXPERT_PARTNER') {
       return { label: 'Expert Partner', cls: 'bg-[#fff4e0] text-[#b85d00] border-[#ffd99a]' }
+    }
+    if (b.tier === 'SHOWCASE_PARTNER') {
+      return { label: 'Showcase Partner', cls: 'bg-sky-50 text-sky-800 border-sky-200' }
     }
     if (b.tier === 'FEATURED') {
       return { label: 'Featured', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
@@ -158,7 +161,7 @@ export default function ClaimedBusinessesClient({ businesses, counts }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {(['ALL', 'FEATURED', 'EXPERT_PARTNER', 'FREE'] as const).map(t => (
+            {(['ALL', 'FEATURED', 'SHOWCASE_PARTNER', 'EXPERT_PARTNER', 'FREE'] as const).map(t => (
               <button
                 key={t}
                 type="button"
@@ -255,7 +258,7 @@ export default function ClaimedBusinessesClient({ businesses, counts }: Props) {
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${tier.cls}`}
                         >
-                          {b.tier === 'FEATURED' && <Star className="w-3 h-3" />}
+                          {(b.tier === 'FEATURED' || b.tier === 'SHOWCASE_PARTNER') && <Star className="w-3 h-3" />}
                           {b.tier === 'EXPERT_PARTNER' && <Star className="w-3 h-3" fill="currentColor" />}
                           {tier.label}
                         </span>

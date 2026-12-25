@@ -6,6 +6,11 @@ import { and, asc, count, eq, isNull, ne, or, type SQL } from 'drizzle-orm'
 import { db, event as eventTable, eventAttendee } from '@/db'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { buildEvent } from '@/lib/seo-schema'
+import { eventOffers } from '@/lib/event-price'
+import { isPartnerEvent } from '@/lib/partner-events'
+import PartnerBadge from '@/components/events/PartnerBadge'
+import { SpotlightCard } from '@/components/spotlights/SpotlightCard'
+import { getEventSpotlight } from '@/lib/spotlights'
 import {
   Calendar,
   MapPin,
@@ -60,7 +65,7 @@ export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params
   const event = await db.query.event.findFirst({
     where: eq(eventTable.slug, slug),
-    with: { business: { columns: { slug: true, name: true } } },
+    with: { business: { columns: { slug: true, name: true, tier: true, isExpertPartner: true, status: true } } },
   })
 
   if (!event || event.archivedAt) notFound()
@@ -89,6 +94,9 @@ export default async function EventDetailPage({ params }: PageProps) {
       with: { owner: { columns: { id: true, name: true, image: true } } },
     }),
   ])
+
+  // The Business Spotlight (article and video) linked to this event, if any.
+  const spotlight = await getEventSpotlight(event.id)
 
   const goingCount = attendeeCounts.find((c) => c.status === 'GOING')?._count.status ?? 0
   const interestedCount = attendeeCounts.find((c) => c.status === 'INTERESTED')?._count.status ?? 0
@@ -127,21 +135,7 @@ export default async function EventDetailPage({ params }: PageProps) {
         }
       : undefined,
     image: event.heroImageUrl ?? undefined,
-    offers:
-      event.ticketUrl && !event.isFree
-        ? {
-            price: '0',
-            priceCurrency: 'USD',
-            url: event.ticketUrl,
-            availability: 'https://schema.org/InStock',
-          }
-        : event.isFree
-          ? {
-              price: '0',
-              priceCurrency: 'USD',
-              availability: 'https://schema.org/InStock',
-            }
-          : undefined,
+    offers: eventOffers(event),
   })
 
   // CTAs: prefer shareUrl → ticketUrl → sourceUrl. Internal /business link
@@ -201,6 +195,7 @@ export default async function EventDetailPage({ params }: PageProps) {
             </Link>
 
             <div className="max-w-3xl">
+              {isPartnerEvent(event) && <PartnerBadge className="mb-3" />}
               <p className="text-xs font-bold text-accent uppercase tracking-wider mb-2">
                 {formatDetailDate(event.startsAt)}
               </p>
@@ -305,6 +300,13 @@ export default async function EventDetailPage({ params }: PageProps) {
                 </Link>
               )}
 
+              {/* Business Spotlight linked to this event: the article and video. */}
+              {spotlight && (
+                <div data-testid="event-spotlight">
+                  <SpotlightCard spotlight={spotlight} heading="Spotlight on this event" />
+                </div>
+              )}
+
               {/* Related events */}
               {related.length > 0 && (
                 <div>
@@ -377,6 +379,14 @@ export default async function EventDetailPage({ params }: PageProps) {
                               .join(', ')}
                           </p>
                         )}
+                      </dd>
+                    </div>
+                  )}
+                  {(event.priceText || event.isFree) && (
+                    <div className="flex items-start gap-2">
+                      <Ticket className="w-4 h-4 text-text-secondary mt-0.5 shrink-0" />
+                      <dd>
+                        <p className="text-text font-semibold">{event.priceText || 'Free'}</p>
                       </dd>
                     </div>
                   )}

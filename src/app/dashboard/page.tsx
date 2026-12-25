@@ -23,7 +23,16 @@ import { listGuestAuthorsAdmin } from '@/lib/guest-content'
 type Status = typeof businessTable.$inferSelect['status']
 import { Building2, Star, Eye, Settings, ExternalLink, CheckCircle, Clock, XCircle, Tag, MessageSquare, Plus, FileText, Users, Sparkles, User } from 'lucide-react'
 import DashboardUpgradeWidget from './DashboardUpgradeWidget'
+import ManageBillingButton from '@/components/business/ManageBillingButton'
 import AdminTabs from './AdminTabs'
+import { isPaidTier, tierLabel, type BusinessTier } from '@/lib/tiers'
+
+// Small icon in front of the tier name in the sidebar (Free has none).
+const TIER_BADGE_ICON: Partial<Record<BusinessTier, string>> = {
+  FEATURED: '⭐',
+  SHOWCASE_PARTNER: '🌟',
+  EXPERT_PARTNER: '✨',
+}
 
 export default async function DashboardPage() {
   const session = await auth()
@@ -41,6 +50,7 @@ export default async function DashboardPage() {
             id: true, slug: true, name: true, tagline: true, address: true, city: true, state: true, zip: true,
             phone: true, email: true, website: true,
             logo: true, tier: true, status: true, coverImage: true, photos: true,
+            stripeCustomerId: true,
             isBestOfWinner: true,
           },
           with: {
@@ -444,11 +454,11 @@ export default async function DashboardPage() {
                 <p className="text-white/70 text-xs font-medium uppercase tracking-wider mb-1">Your Business</p>
                 <p className="text-white font-bold text-lg leading-tight">{business.name}</p>
                 <span className={`inline-block mt-2 text-xs px-2 py-0.5 rounded-full ${
-                  business.tier === 'FEATURED'
+                  isPaidTier(business.tier)
                     ? 'bg-white/20 text-white'
                     : 'bg-white/10 text-white/80'
                 }`}>
-                  {business.tier === 'FEATURED' ? '⭐ Featured' : 'Free'}
+                  {TIER_BADGE_ICON[business.tier as BusinessTier] ?? ''}{TIER_BADGE_ICON[business.tier as BusinessTier] ? ' ' : ''}{tierLabel(business.tier)}
                 </span>
               </div>
               <nav className="p-2">
@@ -522,6 +532,11 @@ export default async function DashboardPage() {
 
             {/* Upgrade Widget — only show for FREE tier */}
             {business.tier === 'FREE' && <DashboardUpgradeWidget />}
+
+            {/* Billing portal — only for a business that has paid (has a Stripe customer). */}
+            {business.tier !== 'FREE' && business.stripeCustomerId && (
+              <ManageBillingButton planLabel={tierLabel(business.tier)} />
+            )}
 
             {/* Business Info Card */}
             <div className="bg-white rounded-xl border border-slate-100 p-6">

@@ -3,8 +3,10 @@ import { auth } from '@/auth'
 import { getStripe } from '@/lib/stripe'
 import { eq } from 'drizzle-orm'
 import { db, owner as ownerTable, business as businessTable } from '@/db'
+import { CHECKOUT_TIER_TO_BUSINESS_TIER, parseCheckoutTier, type CheckoutTier } from '@/lib/tiers'
+import { TIER_DISPLAY_NAME, priceEnvName, resolvePriceId } from '@/lib/stripe-prices'
 
-export type CheckoutTier = 'featured' | 'expert'
+export type { CheckoutTier }
 
 // GET handler — diagnostic only. Returns which Stripe env vars are set
 // so admins can verify the checkout button will work.
@@ -20,6 +22,8 @@ export async function GET(req: NextRequest) {
     envConfigured: {
       stripeMonthly: !!process.env.STRIPE_PRICE_MONTHLY,
       stripeYearly: !!process.env.STRIPE_PRICE_YEARLY,
+      showcaseMonthly: !!process.env.STRIPE_PRICE_SHOWCASE_MONTHLY,
+      showcaseYearly: !!process.env.STRIPE_PRICE_SHOWCASE_YEARLY,
       expertMonthly: !!process.env.STRIPE_PRICE_EXPERT_MONTHLY,
       expertYearly: !!process.env.STRIPE_PRICE_EXPERT_YEARLY,
     },
@@ -35,7 +39,8 @@ export async function POST(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const interval = searchParams.get('interval') === 'yearly' ? 'yearly' : 'monthly'
-  const tier: CheckoutTier = searchParams.get('tier') === 'expert' ? 'expert' : 'featured'
+  const tier: CheckoutTier = parseCheckoutTier(searchParams.get('tier'))
+  const tierName = TIER_DISPLAY_NAME[tier]
 
   const owner = await db.query.owner.findFirst({
     where: eq(ownerTable.id, session.user.id),
@@ -46,35 +51,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'No business found for this account' }, { status: 404 })
   }
 
-  // Already subscribed at the requested tier?
+  // Already on an active subscription? A second checkout would start a SECOND
+  // subscription and bill the business twice (the webhook keeps whichever event
+  // arrives last). Same tier: say so. Different tier: send them to the billing
+  // portal to change plan instead of stacking subscriptions.
   if (
     owner.business.stripeSubscriptionId &&
-    owner.business.subscriptionStatus === 'active' &&
-    (tier === 'featured'
-      ? owner.business.tier === 'FEATURED'
-      : owner.business.tier === 'EXPERT_PARTNER')
+    ['active', 'trialing'].includes(owner.business.subscriptionStatus ?? '')
   ) {
+    if (owner.business.tier === CHECKOUT_TIER_TO_BUSINESS_TIER[tier]) {
+      return NextResponse.json({ error: `Already subscribed to ${tierName}` }, { status: 400 })
+    }
     return NextResponse.json(
-      { error: `Already subscribed to ${tier === 'expert' ? 'Expert Partner' : 'Featured'}` },
-      { status: 400 }
+      {
+        error: `You already have an active subscription. To switch to ${tierName}, use "Manage billing" on your dashboard to change plan, so you are not charged twice.`,
+      },
+      { status: 409 }
     )
   }
 
-  const priceId =
-    tier === 'expert'
-      ? interval === 'yearly'
-        ? process.env.STRIPE_PRICE_EXPERT_YEARLY
-        : process.env.STRIPE_PRICE_EXPERT_MONTHLY
-      : interval === 'yearly'
-        ? process.env.STRIPE_PRICE_YEARLY
-        : process.env.STRIPE_PRICE_MONTHLY
+  const priceId = resolvePriceId(tier, interval)
 
   if (!priceId) {
     return NextResponse.json(
       {
-        error: tier === 'expert'
-          ? 'Expert Partner price not configured. Set STRIPE_PRICE_EXPERT_MONTHLY / STRIPE_PRICE_EXPERT_YEARLY env vars.'
-          : 'Featured price not configured. Set STRIPE_PRICE_MONTHLY / STRIPE_PRICE_YEARLY env vars.',
+        error: `${tierName} price not configured. Set ${priceEnvName(tier, 'monthly')} / ${priceEnvName(tier, 'yearly')} env vars.`,
       },
       { status: 500 }
     )
@@ -90,10 +91,7 @@ export async function POST(req: NextRequest) {
     console.error(`[Stripe Checkout] Price ID ${priceId} invalid: ${msg}`)
     return NextResponse.json(
       {
-        error:
-          tier === 'expert'
-            ? `Expert Partner price (${priceId}) not found in Stripe. The env var STRIPE_PRICE_EXPERT_${interval === 'yearly' ? 'YEARLY' : 'MONTHLY'} is stale or wrong. Re-create the product in your Stripe Dashboard and paste the new price ID into Vercel.`
-            : `Featured price (${priceId}) not found in Stripe. The env var STRIPE_PRICE_${interval === 'yearly' ? 'YEARLY' : 'MONTHLY'} is stale or wrong. Re-create the product in your Stripe Dashboard and paste the new price ID into Vercel.`,
+        error: `${tierName} price (${priceId}) not found in Stripe. The env var ${priceEnvName(tier, interval)} is stale or wrong. Re-create the product in your Stripe Dashboard and paste the new price ID into the deploy environment.`,
         badPriceId: priceId,
         hint:
           'If you recently switched Stripe accounts, recreated products, or are migrating from test→live mode, the old price IDs no longer exist. Get the fresh price IDs from Stripe Dashboard → Products → click the price → copy the `price_...` ID.',
@@ -128,7 +126,7 @@ export async function POST(req: NextRequest) {
     cancel_url: `${appUrl}/dashboard?upgrade=canceled&tier=${tier}`,
     metadata: {
       businessId: owner.business.id,
-      tier, // 'featured' | 'expert' — used by webhook to pick the right tier
+      tier, // 'featured' | 'showcase' | 'expert' — used by webhook to pick the right tier
     },
     subscription_data: {
       metadata: {

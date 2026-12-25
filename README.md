@@ -152,6 +152,7 @@ Highlights:
 | `NEXTAUTH_SECRET`, `AUTH_SECRET` | NextAuth JWT signing |
 | `STRIPE_SECRET_KEY` | Stripe API |
 | `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | Featured $29/mo + $199/yr |
+| `STRIPE_PRICE_SHOWCASE_MONTHLY`, `STRIPE_PRICE_SHOWCASE_YEARLY` | Showcase Partner $99/mo + $799/yr |
 | `STRIPE_PRICE_EXPERT_MONTHLY`, `STRIPE_PRICE_EXPERT_YEARLY` | Expert Partner $197/mo + $997/yr |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signature |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile (bot protection on all public email-sending forms) |

@@ -19,7 +19,11 @@ export default async function EditPostPage({ params }: Ctx) {
   const { slug } = await params
   const post = await db.query.guestPost.findFirst({
     where: eq(guestPost.slug, slug),
-    with: { author: true },
+    with: {
+      author: true,
+      business: { columns: { id: true, name: true } },
+      event: { columns: { id: true, title: true } },
+    },
   })
   if (!post) notFound()
 

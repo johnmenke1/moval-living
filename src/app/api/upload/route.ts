@@ -3,6 +3,7 @@ import { auth } from '@/auth'
 import { eq, sql } from 'drizzle-orm'
 import { db, business as businessTable } from '@/db'
 import { canManageBusiness } from '@/lib/business-mutations'
+import { isPaidTier } from '@/lib/tiers'
 import { put } from '@/lib/storage'
 
 export async function POST(request: Request) {
@@ -56,7 +57,8 @@ export async function POST(request: Request) {
     }
 
     // Tier-gated upload limits
-    const isFeatured = business.tier === 'FEATURED'
+    // Featured and every tier above it (Showcase Partner, Expert Partner) get the gallery.
+    const isFeatured = isPaidTier(business.tier)
     const isLogo = type === 'logo'
     const isCover = type === 'cover'
     const isPhoto = type === 'photo'
@@ -64,14 +66,14 @@ export async function POST(request: Request) {
 
     if (isPhoto && !isFeatured) {
       return NextResponse.json(
-        { error: 'Photo gallery is available for Featured businesses only' },
+        { error: 'Photo gallery is available for Featured, Showcase Partner and Expert Partner businesses' },
         { status: 403 }
       )
     }
 
     if (isPhoto && business.photos.length >= 10) {
       return NextResponse.json(
-        { error: 'Photo limit reached (10 photos for Featured listings)' },
+        { error: 'Photo limit reached (10 photos per listing)' },
         { status: 403 }
       )
     }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
+import type { BusinessTier } from '@/lib/tiers'
 import { CheckCircle, XCircle, Clock, Trash2, ExternalLink, Building2, Star, Pencil, ChevronDown, ChevronUp, RefreshCw, Loader2, Search, X, ImagePlus, Link as LinkIcon, ArrowUpDown } from 'lucide-react'
 
 type BusinessStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
@@ -12,7 +13,7 @@ interface Business {
   slug: string
   tagline: string | null
   status: BusinessStatus
-  tier: 'FREE' | 'FEATURED' | 'EXPERT_PARTNER'
+  tier: BusinessTier
   address: string
   city: string
   state: string
@@ -107,7 +108,7 @@ export default function BusinessesModeration({ initialBusinesses, initialFilter 
     googleBusiness: string
     googleRating: string
     googleReviewCount: string
-    tier: 'FREE' | 'FEATURED' | 'EXPERT_PARTNER'
+    tier: BusinessTier
     isExpertPartner: boolean
     expertPartnerSlug: string
     seHablaEspanol: boolean
@@ -756,12 +757,13 @@ export default function BusinessesModeration({ initialBusinesses, initialFilter 
                           value={edits?.tier ?? business.tier ?? 'FREE'}
                           onChange={e => setEditGoogle(prev => ({
                             ...prev,
-                            [business.id]: { ...prev[business.id], tier: e.target.value as 'FREE' | 'FEATURED' | 'EXPERT_PARTNER' },
+                            [business.id]: { ...prev[business.id], tier: e.target.value as BusinessTier },
                           }))}
                           className="input text-sm py-1.5"
                         >
                           <option value="FREE">Free</option>
                           <option value="FEATURED">Featured ★</option>
+                          <option value="SHOWCASE_PARTNER">Showcase Partner 🌟</option>
                           <option value="EXPERT_PARTNER">Expert Partner ✨</option>
                         </select>
                       </div>

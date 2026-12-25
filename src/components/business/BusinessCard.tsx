@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MapPin, Star, Award, Tag, Trophy, Sparkles, Languages } from 'lucide-react'
 import { cn, averageRating } from '@/lib/utils'
 import { publicDescription, publicAddress } from '@/lib/display'
+import { isPaidTier } from '@/lib/tiers'
 
 interface BusinessCardProps {
   business: {
@@ -46,7 +47,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
   const reviewCount = business._count?.reviews ?? business.reviews.length
   // Expert Partner is "Featured + more" — a paid tier that includes the
   // Featured visual treatment. Treat both as the elevated card style.
-  const isFeatured = business.tier === 'FEATURED' || business.tier === 'EXPERT_PARTNER'
+  const isFeatured = isPaidTier(business.tier)
 
   // Active-deal derivation: any deal row that is active (or has no
   // explicit inactive flag — pre-2026-09-15 deals may not carry the

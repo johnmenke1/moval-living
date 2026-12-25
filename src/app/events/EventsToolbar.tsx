@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import CategoryFilter from './CategoryFilter'
 import LanguageFilter from './LanguageFilter'
+import PartnerFilter from './PartnerFilter'
 
 const VIEWS = [
   { value: 'today', label: 'Today' },
@@ -111,9 +112,10 @@ interface EventsToolbarProps {
   searchQuery: string
   selectedCats: string[]
   langEs: boolean
+  partnerOnly: boolean
 }
 
-export default function EventsToolbar({ view, searchQuery, selectedCats, langEs }: EventsToolbarProps) {
+export default function EventsToolbar({ view, searchQuery, selectedCats, langEs, partnerOnly }: EventsToolbarProps) {
   return (
     <div className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container-max py-3">
@@ -126,6 +128,9 @@ export default function EventsToolbar({ view, searchQuery, selectedCats, langEs 
             </Suspense>
             <Suspense fallback={null}>
               <LanguageFilter active={langEs} />
+            </Suspense>
+            <Suspense fallback={null}>
+              <PartnerFilter active={partnerOnly} />
             </Suspense>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import type { BusinessTier } from '@/lib/tiers'
 import { CheckCircle, Loader2, AlertCircle, Save } from 'lucide-react'
 
 interface Category {
@@ -91,7 +92,7 @@ export default function ManualAddBusinessClient({ categories }: Props) {
     instagram: '',
     yelp: '',
     status: 'APPROVED' as 'PENDING' | 'APPROVED' | 'REJECTED',
-    tier: 'FREE' as 'FREE' | 'FEATURED' | 'EXPERT_PARTNER',
+    tier: 'FREE' as BusinessTier,
     isExpertPartner: false,
     expertPartnerSlug: '',
     seHablaEspanol: false,
@@ -311,11 +312,12 @@ export default function ManualAddBusinessClient({ categories }: Props) {
             <label className="label block mb-1.5">Tier</label>
             <select
               value={form.tier}
-              onChange={(e) => update('tier', e.target.value as 'FREE' | 'FEATURED' | 'EXPERT_PARTNER')}
+              onChange={(e) => update('tier', e.target.value as BusinessTier)}
               className="input"
             >
               <option value="FREE">FREE</option>
               <option value="FEATURED">FEATURED</option>
+              <option value="SHOWCASE_PARTNER">SHOWCASE_PARTNER</option>
               <option value="EXPERT_PARTNER">EXPERT_PARTNER</option>
             </select>
             <p className="text-xs text-text-secondary mt-1">Visual treatment + filters.</p>

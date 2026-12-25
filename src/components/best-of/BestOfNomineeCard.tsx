@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MapPin, Star, Award, Trophy, Sparkles, Languages } from 'lucide-react'
 import { cn, averageRating } from '@/lib/utils'
 import { publicDescription, publicAddress } from '@/lib/display'
+import { isPaidTier } from '@/lib/tiers'
 
 interface NomineeCardProps {
   business: {
@@ -40,7 +41,7 @@ interface NomineeCardProps {
 export function BestOfNomineeCard({ business, variant = 'nominee', rank, notes }: NomineeCardProps) {
   const rating = averageRating(business.reviews)
   const reviewCount = business._count?.reviews ?? business.reviews.length
-  const isFeatured = business.tier === 'FEATURED' || business.tier === 'EXPERT_PARTNER'
+  const isFeatured = isPaidTier(business.tier)
   const isWinner = variant === 'winner'
 
   const chamberAffiliation = business.chamberMember && business.hispanicChamberMember
