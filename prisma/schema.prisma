@@ -110,6 +110,7 @@ model Business {
   // Json blob and Business.hasCoupon bool in migration
   // 20260915000000_drop_business_coupon.
   deals              Deal[]
+  spotlights         GuestPost[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
@@ -436,6 +437,8 @@ model Event {
   zip                     String?
   heroImageUrl            String?
   ticketUrl               String?
+  // Free-text fee shown on the event page and in JSON-LD offers, e.g. "$15 at the door".
+  priceText               String?
   isFree                  Boolean   @default(false)
   // Mirrors Business.seHablaEspanol. When true, the event is primarily
   // delivered in Spanish (or bilingual). Surfaced as a public filter chip
@@ -477,6 +480,7 @@ model Event {
 
   submissions Submission[] @relation("SubmissionToEvent")
   attendees   EventAttendee[]
+  spotlights  GuestPost[]
 
   @@index([startsAt])
   @@index([tier])
@@ -524,6 +528,7 @@ enum PostStatus {
 enum Tier {
   FREE
   FEATURED
+  SHOWCASE_PARTNER
   EXPERT_PARTNER
 }
 
@@ -755,12 +760,21 @@ model GuestPost {
   outingPhotos   Json    @default("[]")
   youtubeVideoId String?
 
+  // Optional links for Business Spotlights: the business it is about and the
+  // event it promotes. Set by an admin; both clear to null if the row is deleted.
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  eventId    String?
+  event      Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([authorId, publishedAt(sort: Desc)])
   @@index([postType, publishedAt(sort: Desc)])
+  @@index([businessId])
+  @@index([eventId])
 }
 
 // ── Expert Partner Program ─────────────────────────────────────────────────

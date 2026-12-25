@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { and, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm'
 import { db, business, review, bestOfNomination } from '@/db'
+import { PAID_TIERS, tierLabel } from '@/lib/tiers'
 
 /**
  * GET /api/public/live-activity
@@ -10,7 +11,7 @@ import { db, business, review, bestOfNomination } from '@/db'
  *
  * Event types mixed:
  *   - claim       — Business.claimedAt (someone claimed a listing)
- *   - featured    — Business.featuredAt (someone upgraded to FEATURED/EXPERT_PARTNER)
+ *   - featured    — Business.featuredAt (someone upgraded to a paid tier)
  *   - review      — Review.createdAt   (a verified-looking review landed)
  *   - nominate    — BestOfNomination.createdAt (a public nomination was submitted)
  *
@@ -73,7 +74,7 @@ export async function GET() {
       where: and(
         isNotNull(business.featuredAt),
         gte(business.featuredAt, since),
-        inArray(business.tier, ['FEATURED', 'EXPERT_PARTNER']),
+        inArray(business.tier, [...PAID_TIERS]),
         eq(business.status, 'APPROVED')
       ),
       orderBy: desc(business.featuredAt),
@@ -133,7 +134,7 @@ export async function GET() {
       actorName: firstName(b.owner?.name),
       businessName: b.name,
       businessSlug: b.slug,
-      detail: b.tier === 'EXPERT_PARTNER' ? 'Expert Partner' : 'Featured',
+      detail: tierLabel(b.tier),
     })
   }
 

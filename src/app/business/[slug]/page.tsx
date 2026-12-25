@@ -10,6 +10,7 @@ import { BusinessMapWrapper } from '@/components/map/BusinessMapWrapper'
 import { BusinessSidebar } from '@/components/business/BusinessSidebar'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { cn } from '@/lib/utils'
+import { isPaidTier, tierLabel } from '@/lib/tiers'
 import { publicDescription } from '@/lib/display'
 
 function FacebookIcon({ className }: { className?: string }) {
@@ -434,6 +435,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     ⭐ Featured Business
                   </div>
                 )}
+                {business.tier === 'SHOWCASE_PARTNER' && (
+                  <div className="absolute top-4 left-4 bg-accent text-white text-sm font-bold px-3 py-1.5 rounded-full">
+                    🌟 Showcase Partner
+                  </div>
+                )}
               </div>
 
               <div className="p-6 md:p-8">
@@ -461,7 +467,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         Deal pill renders whenever the business has any
                         active offer in the Deal table (replaces the
                         legacy `Business.hasCoupon` boolean). */}
-                    {(business.tier === 'FEATURED' || business.tier === 'EXPERT_PARTNER' ||
+                    {(isPaidTier(business.tier) ||
                       business.isExpertPartner || business.isBestOfWinner ||
                       (business.bestOfNominees && business.bestOfNominees.length > 0) ||
                       (business.deals && business.deals.length > 0) ||
@@ -795,11 +801,11 @@ function BusinessBadgesRow({
           Español
         </span>
       )}
-      {/* Note: FEATURED / EXPERT_PARTNER tier pills stay on the cover image. */}
-      {(tier === 'EXPERT_PARTNER' || tier === 'FEATURED') && !isExpertPartner && (
+      {/* Note: FEATURED / SHOWCASE_PARTNER tier pills stay on the cover image. */}
+      {isPaidTier(tier) && !isExpertPartner && (
         <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-accent/10 text-accent border border-accent/20">
           <Award className="w-3 h-3" />
-          {tier === 'EXPERT_PARTNER' ? 'Expert Partner Tier' : 'Featured Tier'}
+          {tierLabel(tier)} Tier
         </span>
       )}
     </div>

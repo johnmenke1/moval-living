@@ -3,7 +3,7 @@
  * pages so listings appear in a consistent, curated order.
  *
  * The homepage applies this AFTER filtering to only elevated listings
- * (FEATURED + EXPERT_PARTNER tier + BestOf winners). The search and
+ * (FEATURED / SHOWCASE_PARTNER / EXPERT_PARTNER tier + BestOf winners). The search and
  * category pages apply this to ALL approved businesses so the same
  * hierarchy holds end-to-end — visitors always see Expert Partners
  * first, then BestOf+Featured/EP, then Featured/EP only, then BestOf
@@ -13,6 +13,8 @@
  * (newest first, rating, name, etc.) — `compareBusinesses` does that
  * secondary sort by createdAt desc.
  */
+
+import { isPaidTier } from './tiers'
 
 export interface PriorityBusiness {
   tier: string
@@ -24,20 +26,22 @@ export interface PriorityBusiness {
 
 /** Lower = higher priority. Tiers:
  *   0 = Expert Partner (any combination — EP wins outright)
- *   1 = Best Of + (FEATURED or EXPERT_PARTNER tier)
- *   2 = (FEATURED or EXPERT_PARTNER tier) only — no BestOf, no EP flag
- *   3 = Best Of only — no Featured/EP tier, no EP flag
- *   4 = Nominated (BestOfNominee, not winner) — no Featured/EP tier
- *   5 = everything else (regular FREE listings) */
+ *   1 = Showcase Partner (any combination — beats Featured)
+ *   2 = Best Of + Featured
+ *   3 = Featured only — no BestOf
+ *   4 = Best Of only — no paid tier
+ *   5 = Nominated (BestOfNominee, not winner) — no paid tier
+ *   6 = everything else (regular FREE listings) */
 export function businessPriority(b: PriorityBusiness): number {
-  if (b.isExpertPartner) return 0
-  const elevated = b.tier === 'FEATURED' || b.tier === 'EXPERT_PARTNER'
+  if (b.isExpertPartner || b.tier === 'EXPERT_PARTNER') return 0
+  if (b.tier === 'SHOWCASE_PARTNER') return 1
+  const elevated = isPaidTier(b.tier)
   const isNominated = b.isNominated === true
-  if (b.isBestOfWinner && elevated) return 1
-  if (elevated) return 2
-  if (b.isBestOfWinner) return 3
-  if (isNominated) return 4
-  return 5
+  if (b.isBestOfWinner && elevated) return 2
+  if (elevated) return 3
+  if (b.isBestOfWinner) return 4
+  if (isNominated) return 5
+  return 6
 }
 
 /**
@@ -62,33 +66,25 @@ export function compareBusinesses<T extends PriorityBusiness>(a: T, b: T): numbe
  * when the two aren't combined. Use this on /search only.
  *
  *   0 = Expert Partner (any combination — EP wins outright)
- *   1 = FEATURED-or-EXPERT_PARTNER tier (BestOf+Featured combined also
- *       sits here, so a Featured BestOf winner doesn't fall behind a
- *       Featured-only listing)
- *   2 = Best Of only — no Featured/EP tier, no EP flag
- *   3 = everything else (regular FREE listings)
+ *   1 = Showcase Partner (any combination — beats Featured)
+ *   2 = Featured tier (BestOf+Featured combined also sits here, so a
+ *       Featured BestOf winner doesn't fall behind a Featured-only listing)
+ *   3 = Best Of only — no paid tier, no EP flag
+ *   4 = everything else (regular FREE listings)
  *
  * Within a tier the secondary sort is alphabetical by name. The SAME
  * function is also used as the within-grouping sort on /search, so a
  * category section reads: EP → Featured → BestOf → Free, each tier A→Z. */
 export function compareBusinessesForSearch<T extends PriorityBusiness & { name: string }>(a: T, b: T): number {
-  const aIsEp = a.isExpertPartner || a.tier === 'EXPERT_PARTNER'
-  const bIsEp = b.isExpertPartner || b.tier === 'EXPERT_PARTNER'
-  const aElevated = a.tier === 'FEATURED' || a.tier === 'EXPERT_PARTNER'
-  const bElevated = b.tier === 'FEATURED' || b.tier === 'EXPERT_PARTNER'
-
-  let pa: number
-  if (aIsEp) pa = 0
-  else if (aElevated) pa = 1
-  else if (a.isBestOfWinner) pa = 2
-  else pa = 3
-
-  let pb: number
-  if (bIsEp) pb = 0
-  else if (bElevated) pb = 1
-  else if (b.isBestOfWinner) pb = 2
-  else pb = 3
-
+  const searchPriority = (x: T): number => {
+    if (x.isExpertPartner || x.tier === 'EXPERT_PARTNER') return 0
+    if (x.tier === 'SHOWCASE_PARTNER') return 1
+    if (isPaidTier(x.tier)) return 2
+    if (x.isBestOfWinner) return 3
+    return 4
+  }
+  const pa = searchPriority(a)
+  const pb = searchPriority(b)
   if (pa !== pb) return pa - pb
   return a.name.localeCompare(b.name)
 }

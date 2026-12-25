@@ -10,6 +10,7 @@
 //           description = a non-leaky placeholder if admin leaves it blank.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { BUSINESS_TIERS, type BusinessTier } from '@/lib/tiers'
 import { nanoid } from 'nanoid'
 import { auth } from '@/auth'
 import { eq } from 'drizzle-orm'
@@ -88,9 +89,9 @@ export async function POST(req: NextRequest) {
 
   // Allowed status / tier values mirror the database enums.
   const ALLOWED_STATUS = new Set(['PENDING', 'APPROVED', 'REJECTED'])
-  const ALLOWED_TIER = new Set(['FREE', 'FEATURED', 'EXPERT_PARTNER'])
+  const ALLOWED_TIER = new Set<string>(BUSINESS_TIERS)
   const resolvedStatus = (ALLOWED_STATUS.has(status) ? status : 'PENDING') as 'PENDING' | 'APPROVED' | 'REJECTED'
-  const resolvedTier = (ALLOWED_TIER.has(tier) ? tier : 'FREE') as 'FREE' | 'FEATURED' | 'EXPERT_PARTNER'
+  const resolvedTier = (ALLOWED_TIER.has(tier) ? tier : 'FREE') as BusinessTier
 
   // Description: non-leaky placeholder if admin leaves it blank, matches
   // /api/admin/places/import so manually-added rows look identical to imported ones.

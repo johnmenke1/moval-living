@@ -24,6 +24,14 @@ type Status = typeof businessTable.$inferSelect['status']
 import { Building2, Star, Eye, Settings, ExternalLink, CheckCircle, Clock, XCircle, Tag, MessageSquare, Plus, FileText, Users, Sparkles, User } from 'lucide-react'
 import DashboardUpgradeWidget from './DashboardUpgradeWidget'
 import AdminTabs from './AdminTabs'
+import { isPaidTier, tierLabel, type BusinessTier } from '@/lib/tiers'
+
+// Small icon in front of the tier name in the sidebar (Free has none).
+const TIER_BADGE_ICON: Partial<Record<BusinessTier, string>> = {
+  FEATURED: '⭐',
+  SHOWCASE_PARTNER: '🌟',
+  EXPERT_PARTNER: '✨',
+}
 
 export default async function DashboardPage() {
   const session = await auth()
@@ -444,11 +452,11 @@ export default async function DashboardPage() {
                 <p className="text-white/70 text-xs font-medium uppercase tracking-wider mb-1">Your Business</p>
                 <p className="text-white font-bold text-lg leading-tight">{business.name}</p>
                 <span className={`inline-block mt-2 text-xs px-2 py-0.5 rounded-full ${
-                  business.tier === 'FEATURED'
+                  isPaidTier(business.tier)
                     ? 'bg-white/20 text-white'
                     : 'bg-white/10 text-white/80'
                 }`}>
-                  {business.tier === 'FEATURED' ? '⭐ Featured' : 'Free'}
+                  {TIER_BADGE_ICON[business.tier as BusinessTier] ?? ''}{TIER_BADGE_ICON[business.tier as BusinessTier] ? ' ' : ''}{tierLabel(business.tier)}
                 </span>
               </div>
               <nav className="p-2">

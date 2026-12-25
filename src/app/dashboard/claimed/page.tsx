@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { PAID_TIERS } from '@/lib/tiers'
 import { auth } from '@/auth'
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 import { db, business, review, deal } from '@/db'
@@ -71,7 +72,7 @@ export default async function ClaimedBusinessesPage() {
   // Counts panel — claim activity is the headline number for this view.
   const [totalApproved, totalFeatured, totalEverClaimed] = await Promise.all([
     db.$count(business, and(isNotNull(business.claimedAt), eq(business.status, 'APPROVED'))),
-    db.$count(business, and(isNotNull(business.claimedAt), inArray(business.tier, ['FEATURED', 'EXPERT_PARTNER']))),
+    db.$count(business, and(isNotNull(business.claimedAt), inArray(business.tier, [...PAID_TIERS]))),
     db.$count(business, isNotNull(business.claimedAt)),
   ])
 

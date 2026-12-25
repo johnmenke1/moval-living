@@ -12,6 +12,7 @@ import { HomePageClient } from '@/components/home/HomePageClient'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { compareBusinesses } from '@/lib/business-priority'
 import type { Metadata } from 'next'
+import { PAID_TIERS } from '@/lib/tiers'
 
 // Homepage is curated, not algorithmic: only Best-Of winners and Featured/
 // Expert Partner listings. Order: BestOf+Featured/EP → Featured/EP only →
@@ -147,8 +148,7 @@ async function getHomepageBusinesses() {
     where: and(
       eq(businessTable.status, 'APPROVED'),
       or(
-        eq(businessTable.tier, 'FEATURED'),
-        eq(businessTable.tier, 'EXPERT_PARTNER'),
+        inArray(businessTable.tier, [...PAID_TIERS]),
         eq(businessTable.isBestOfWinner, true),
         // Nominated (non-winner) businesses
         inArray(
@@ -279,11 +279,12 @@ export default async function HomePage() {
   // Sort priority — shared with /search and category pages so listings
   // appear in a consistent, curated order everywhere:
   //   0 = Expert Partner (any combination — EP wins outright)
-  //   1 = Best Of + (FEATURED or EXPERT_PARTNER tier)
-  //   2 = (FEATURED or EXPERT_PARTNER tier) only
-  //   3 = Best Of only
-  //   4 = Nominated (BestOfNominee, not winner)
-  //   5 = FREE (filtered out, never reaches the homepage grid)
+  //   1 = Showcase Partner (any combination)
+  //   2 = Best Of + Featured
+  //   3 = Featured only
+  //   4 = Best Of only
+  //   5 = Nominated (BestOfNominee, not winner)
+  //   6 = FREE (filtered out, never reaches the homepage grid)
   const sorted = [...candidatesWithNominated].sort(compareBusinesses)
 
   const featuredBusinesses = sorted.map(b => ({

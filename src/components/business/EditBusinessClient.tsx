@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import { isPaidTier, type BusinessTier } from '@/lib/tiers'
 import { CheckCircle, ChevronLeft, Loader2, AlertCircle, ImagePlus, X, Star, Link as LinkIcon } from 'lucide-react'
 
 interface Category {
@@ -40,7 +41,7 @@ interface Business {
   // for no functional gain.
   hasCoupon: boolean
   coupon: { headline: string; description: string; code: string | null; expiresAt: string | null; imageUrl?: string | null } | null
-  tier: 'FREE' | 'FEATURED'
+  tier: BusinessTier
   logo: string | null
   coverImage: string | null
   photos: string[]
@@ -169,7 +170,8 @@ export default function EditBusinessClient({ business, categories, isAdmin }: Pr
     (business as unknown as { _firstDealId?: string | null })._firstDealId ?? null
   )
 
-  const isFeatured = business.tier === 'FEATURED'
+  // Featured and every tier above it (Showcase Partner, Expert Partner) get the photo gallery.
+  const isFeatured = isPaidTier(business.tier)
 
   const handleImageUpload = async (file: File, type: 'logo' | 'cover' | 'photo') => {
     setUploadError('')
@@ -524,7 +526,7 @@ export default function EditBusinessClient({ business, categories, isAdmin }: Pr
                   </div>
                 </div>
 
-                {/* Photo Gallery — Featured only */}
+                {/* Photo Gallery — Featured and above */}
                 {isFeatured ? (
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -572,7 +574,7 @@ export default function EditBusinessClient({ business, categories, isAdmin }: Pr
                   <div className="text-center py-4 text-sm text-text-secondary bg-slate-50 rounded-xl">
                     <Star className="w-4 h-4 inline mr-1 text-amber-500" />
                     Photo gallery is available for{' '}
-                    <Link href="/pricing" className="text-primary font-medium hover:underline">Featured</Link> listings
+                    <Link href="/pricing" className="text-primary font-medium hover:underline">Featured</Link> listings and above
                     {' '}— up to 10 photos to showcase your business.
                   </div>
                 )}
