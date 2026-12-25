@@ -35,7 +35,7 @@ export default function SpotlightLinks({
   // Business search (debounced).
   useEffect(() => {
     const q = bizQuery.trim()
-    if (!q || value.businessId) { setBizHits([]); return }
+    if (!q || value.businessId) return
     const t = setTimeout(async () => {
       setBizLoading(true)
       try {
@@ -51,9 +51,9 @@ export default function SpotlightLinks({
 
   // Events: this business's events when one is chosen, otherwise a title search.
   useEffect(() => {
-    if (value.eventId) { setEventHits([]); return }
+    if (value.eventId) return
     const q = eventQuery.trim()
-    if (!value.businessId && !q) { setEventHits([]); return }
+    if (!value.businessId && !q) return
     const t = setTimeout(async () => {
       setEventLoading(true)
       try {
@@ -69,6 +69,10 @@ export default function SpotlightLinks({
     }, 250)
     return () => clearTimeout(t)
   }, [eventQuery, value.businessId, value.eventId])
+
+  // Hits are only shown while their picker is active, so stale results never linger after a clear.
+  const showBizHits = !value.businessId && bizQuery.trim() !== '' && bizHits.length > 0
+  const showEventHits = !value.eventId && (!!value.businessId || eventQuery.trim() !== '') && eventHits.length > 0
 
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' })
@@ -99,7 +103,7 @@ export default function SpotlightLinks({
               className="input"
             />
             {bizLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />}
-            {bizHits.length > 0 && (
+            {showBizHits && (
               <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
                 {bizHits.map((b) => (
                   <li key={b.id}>
@@ -116,7 +120,7 @@ export default function SpotlightLinks({
             )}
           </div>
         )}
-        <p className="mt-1 text-xs text-text-secondary">The spotlight shows on this business's page, and on its home page card if it is a Partner.</p>
+        <p className="mt-1 text-xs text-text-secondary">The spotlight shows on this business&apos;s page, and on its home page card if it is a Partner.</p>
       </div>
 
       <div>
@@ -143,7 +147,7 @@ export default function SpotlightLinks({
               className="input"
             />
             {eventLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />}
-            {eventHits.length > 0 && (
+            {showEventHits && (
               <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
                 {eventHits.map((ev) => (
                   <li key={ev.id}>
@@ -160,7 +164,7 @@ export default function SpotlightLinks({
             )}
           </div>
         )}
-        <p className="mt-1 text-xs text-text-secondary">The spotlight shows on this event's page and on the home page card for that event.</p>
+        <p className="mt-1 text-xs text-text-secondary">The spotlight shows on this event&apos;s page and on the home page card for that event.</p>
       </div>
     </div>
   )

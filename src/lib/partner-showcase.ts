@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm'
-import { db, business, deal, event, guestPost } from '@/db'
+import { db, deal, event, guestPost } from '@/db'
 import { partnerBusinessCondition } from './partner-queries'
 import {
   PARTNER_EVENT_WINDOW_DAYS,
