@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Star, Sparkles, Loader2 } from 'lucide-react'
+import { Star, Sparkles, Loader2, Megaphone } from 'lucide-react'
 import Link from 'next/link'
 
 export default function DashboardUpgradeWidget() {
@@ -9,7 +9,7 @@ export default function DashboardUpgradeWidget() {
   const [error, setError] = useState('')
 
   const handleUpgrade = async (
-    tier: 'featured' | 'expert',
+    tier: 'featured' | 'showcase' | 'expert',
     interval: 'monthly' | 'yearly'
   ) => {
     setLoading(`${tier}-${interval}`)
@@ -71,6 +71,48 @@ export default function DashboardUpgradeWidget() {
         </div>
       </div>
 
+      {/* Showcase Partner upgrade */}
+      <div className="bg-gradient-to-br from-sky-700 to-sky-900 rounded-xl p-6 text-white">
+        <div className="flex items-start justify-between mb-3">
+          <div>
+            <div className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide bg-white/15 px-2 py-0.5 rounded-full mb-2">
+              <Megaphone className="w-3 h-3" />
+              Everything in Featured, plus
+            </div>
+            <h3 className="text-lg font-bold mb-1">Become a Showcase Partner</h3>
+            <p className="text-white/75 text-sm">
+              Your events and specials on the home page, a Partner badge, and
+              top-of-list ranking in your category. No category limit.
+            </p>
+          </div>
+          <Megaphone className="w-6 h-6 text-white flex-shrink-0 ml-3" />
+        </div>
+        <div className="flex gap-3 mt-4">
+          <button
+            onClick={() => handleUpgrade('showcase', 'monthly')}
+            disabled={loading !== null}
+            className="flex-1 py-2 px-4 bg-white text-sky-900 rounded-lg font-semibold text-sm hover:bg-white/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {loading === 'showcase-monthly' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            $99/month
+          </button>
+          <button
+            onClick={() => handleUpgrade('showcase', 'yearly')}
+            disabled={loading !== null}
+            className="flex-1 py-2 px-4 bg-transparent text-white border-2 border-white rounded-lg font-semibold text-sm hover:bg-white/10 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {loading === 'showcase-yearly' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            $799/year — save $389
+          </button>
+        </div>
+        <Link
+          href="/pricing"
+          className="block text-center text-xs font-semibold text-white/90 hover:underline mt-3"
+        >
+          Compare plans →
+        </Link>
+      </div>
+
       {/* Expert Partner upgrade */}
       <div className="bg-gradient-to-br from-amber-500 to-yellow-400 rounded-xl p-6 text-amber-950">
         <div className="flex items-start justify-between mb-3">
@@ -81,8 +123,8 @@ export default function DashboardUpgradeWidget() {
             </div>
             <h3 className="text-lg font-bold mb-1">Become an Expert Partner</h3>
             <p className="text-amber-900/80 text-sm">
-              Monthly feature story, social promotion, newsletter placement, lead
-              capture — a real ongoing local PR engine.
+              Everything in Showcase, plus a monthly feature story, social
+              promotion and lead capture — a real ongoing local PR engine.
             </p>
           </div>
           <Sparkles className="w-6 h-6 text-amber-950 flex-shrink-0 ml-3" />

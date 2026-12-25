@@ -23,6 +23,7 @@ import { listGuestAuthorsAdmin } from '@/lib/guest-content'
 type Status = typeof businessTable.$inferSelect['status']
 import { Building2, Star, Eye, Settings, ExternalLink, CheckCircle, Clock, XCircle, Tag, MessageSquare, Plus, FileText, Users, Sparkles, User } from 'lucide-react'
 import DashboardUpgradeWidget from './DashboardUpgradeWidget'
+import ManageBillingButton from '@/components/business/ManageBillingButton'
 import AdminTabs from './AdminTabs'
 import { isPaidTier, tierLabel, type BusinessTier } from '@/lib/tiers'
 
@@ -49,6 +50,7 @@ export default async function DashboardPage() {
             id: true, slug: true, name: true, tagline: true, address: true, city: true, state: true, zip: true,
             phone: true, email: true, website: true,
             logo: true, tier: true, status: true, coverImage: true, photos: true,
+            stripeCustomerId: true,
             isBestOfWinner: true,
           },
           with: {
@@ -530,6 +532,11 @@ export default async function DashboardPage() {
 
             {/* Upgrade Widget — only show for FREE tier */}
             {business.tier === 'FREE' && <DashboardUpgradeWidget />}
+
+            {/* Billing portal — only for a business that has paid (has a Stripe customer). */}
+            {business.tier !== 'FREE' && business.stripeCustomerId && (
+              <ManageBillingButton planLabel={tierLabel(business.tier)} />
+            )}
 
             {/* Business Info Card */}
             <div className="bg-white rounded-xl border border-slate-100 p-6">
