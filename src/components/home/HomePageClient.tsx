@@ -38,6 +38,8 @@ import {
 import { categories } from '@/data/categories'
 import { BusinessCard } from '@/components/business/BusinessCard'
 import { EventsCallout, type UpcomingEvent } from '@/components/home/EventsCallout'
+import { PartnerEventsSection } from '@/components/home/PartnerEventsSection'
+import type { PartnerCard } from '@/lib/partner-showcase-cards'
 import LiveActivityTicker from '@/components/home/LiveActivityTicker'
 import { HeroVideo } from '@/components/home/HeroVideo'
 import { motion } from 'framer-motion'
@@ -126,6 +128,7 @@ interface Business {
 
 interface HomePageClientProps {
   featuredBusinesses: Business[]
+  partnerCards: PartnerCard[]
   categoryCounts: Record<string, number>
   latestLifePosts: Array<{
     slug: string
@@ -137,7 +140,7 @@ interface HomePageClientProps {
   upcomingEvents: UpcomingEvent[]
 }
 
-export function HomePageClient({ featuredBusinesses, categoryCounts, latestLifePosts, upcomingEvents }: HomePageClientProps) {
+export function HomePageClient({ featuredBusinesses, partnerCards, categoryCounts, latestLifePosts, upcomingEvents }: HomePageClientProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearching, setIsSearching] = useState(false)
   const [dockStuck, setDockStuck] = useState(false)
@@ -289,6 +292,11 @@ export function HomePageClient({ featuredBusinesses, categoryCounts, latestLifeP
       >
         <div className="container-max py-3">{renderFilterChrome('dock')}</div>
       </div>
+
+      {/* ─── PARTNER EVENTS & SPECIALS — Showcase and Expert Partners, below the search.
+          Up to 8 cards, soonest first; swipes on a phone, 2 rows of 4 on desktop.
+          Hidden when there is nothing to show. ─── */}
+      <PartnerEventsSection cards={partnerCards} />
 
       {/* ─── COMING UP — curated events (HERO + HONORABLE_MENTION tier), static
           grid, next 30 days. Section self-hides when empty. ─── */}

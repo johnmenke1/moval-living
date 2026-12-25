@@ -13,6 +13,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { compareBusinesses } from '@/lib/business-priority'
 import type { Metadata } from 'next'
 import { PAID_TIERS } from '@/lib/tiers'
+import { getPartnerShowcaseCards } from '@/lib/partner-showcase'
 
 // Homepage is curated, not algorithmic: only Best-Of winners and Featured/
 // Expert Partner listings. Order: BestOf+Featured/EP → Featured/EP only →
@@ -263,11 +264,17 @@ async function getUpcomingEvents() {
 }
 
 export default async function HomePage() {
-  const [candidates, categoryCounts, latestLifePosts, upcomingEvents] = await Promise.all([
+  const [candidates, categoryCounts, latestLifePosts, upcomingEvents, partnerCards] = await Promise.all([
     getHomepageBusinesses(),
     getCategoryCounts(),
     getLatestLifePosts(),
     getUpcomingEvents(),
+    // Partner Events & Specials. If this query ever fails the section is simply left out;
+    // it must never take the home page down.
+    getPartnerShowcaseCards().catch((err) => {
+      console.error('[home] partner showcase failed', err)
+      return []
+    }),
   ])
 
   // Add isNominated flag to candidates before sorting
@@ -302,6 +309,7 @@ export default async function HomePage() {
       <JsonLd schema={ORGANIZATION_SCHEMA} />
       <HomePageClient
         featuredBusinesses={featuredBusinesses}
+        partnerCards={partnerCards}
         categoryCounts={categoryCounts}
         latestLifePosts={latestLifePosts.map(p => ({
           slug: p.slug,
