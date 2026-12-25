@@ -5,6 +5,7 @@ import {
   guestPostCreateSchema,
   uniquePostSlug,
   checkPostCadence,
+  validateSpotlightLinks,
 } from '@/lib/guest-content'
 import { listGuestPosts } from '@/lib/guest-content'
 import { revalidatePostData } from '@/lib/revalidate'
@@ -42,6 +43,9 @@ export async function POST(req: Request) {
       { status: 400 }
     )
   }
+
+  const linkError = await validateSpotlightLinks(parsed.data)
+  if (linkError) return NextResponse.json({ error: linkError }, { status: 400 })
 
   const slug = await uniquePostSlug(parsed.data.slug || parsed.data.title)
 

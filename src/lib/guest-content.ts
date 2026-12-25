@@ -7,7 +7,7 @@
 
 import { z } from 'zod'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
-import { db, guestAuthor, guestPost, requireRow } from '../db'
+import { db, business, event, guestAuthor, guestPost, requireRow } from '../db'
 
 type GuestAuthorRow = typeof guestAuthor.$inferInsert
 type GuestPostRow = typeof guestPost.$inferInsert
@@ -74,6 +74,9 @@ export const guestPostCreateSchema = z.object({
   })).nullish(),
   // YouTube video ID (the part after ?v=)
   youtubeVideoId: z.union([z.string().trim().max(20), z.literal(''), z.null()]).nullish(),
+  // Business Spotlight links (set by an admin): the business it is about, the event it promotes.
+  businessId: z.union([z.string().trim().max(60), z.literal(''), z.null()]).nullish(),
+  eventId: z.union([z.string().trim().max(60), z.literal(''), z.null()]).nullish(),
 })
 
 export const guestPostUpdateSchema = z.object({
@@ -102,6 +105,9 @@ export const guestPostUpdateSchema = z.object({
   })).nullish(),
   // YouTube video ID
   youtubeVideoId: z.union([z.string().trim().max(20), z.literal(''), z.null()]).nullish(),
+  // Business Spotlight links (set by an admin): the business it is about, the event it promotes.
+  businessId: z.union([z.string().trim().max(60), z.literal(''), z.null()]).nullish(),
+  eventId: z.union([z.string().trim().max(60), z.literal(''), z.null()]).nullish(),
 })
 
 export const guestPostStatusSchema = z.object({
@@ -343,6 +349,27 @@ function normalizeAuthorInput(input: GuestAuthorCreateInput | GuestAuthorUpdateI
   return data
 }
 
+// ── Spotlight links ─────────────────────────────────────────────────────
+
+/**
+ * Checks the business and event a spotlight is linked to actually exist, so a bad id gives a clear
+ * message instead of a foreign-key error. Returns an error string, or null when the links are fine.
+ */
+export async function validateSpotlightLinks(input: {
+  businessId?: string | null
+  eventId?: string | null
+}): Promise<string | null> {
+  if (input.businessId) {
+    const b = await db.query.business.findFirst({ where: eq(business.id, input.businessId), columns: { id: true } })
+    if (!b) return 'Linked business not found'
+  }
+  if (input.eventId) {
+    const e = await db.query.event.findFirst({ where: eq(event.id, input.eventId), columns: { id: true } })
+    if (!e) return 'Linked event not found'
+  }
+  return null
+}
+
 // ── Post CRUD ────────────────────────────────────────────────────────────
 
 export async function createGuestPost(input: GuestPostCreateInput) {
@@ -466,6 +493,8 @@ function normalizePostInput(input: GuestPostCreateInput): GuestPostRow {
     faqItems: input.faqItems ?? undefined,
     outingPhotos: normalizePhotosArray(input.outingPhotos ?? undefined),
     youtubeVideoId: emptyToNull(input.youtubeVideoId),
+    businessId: emptyToNull(input.businessId),
+    eventId: emptyToNull(input.eventId),
   }
   if (input.authorId) {
     data.authorId = input.authorId
@@ -492,6 +521,8 @@ function normalizePostUpdateInput(input: GuestPostUpdateInput) {
   if (input.faqItems !== undefined) data.faqItems = input.faqItems ?? undefined
   if (input.outingPhotos !== undefined) data.outingPhotos = normalizePhotosArray(input.outingPhotos)
   if (input.youtubeVideoId !== undefined) data.youtubeVideoId = emptyToNull(input.youtubeVideoId)
+  if (input.businessId !== undefined) data.businessId = emptyToNull(input.businessId)
+  if (input.eventId !== undefined) data.eventId = emptyToNull(input.eventId)
   return data
 }
 

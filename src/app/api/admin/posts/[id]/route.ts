@@ -6,6 +6,7 @@ import { revalidatePostData } from '@/lib/revalidate'
 import {
   guestPostUpdateSchema,
   updateGuestPost,
+  validateSpotlightLinks,
 } from '@/lib/guest-content'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -32,6 +33,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
       { status: 400 }
     )
   }
+
+  const linkError = await validateSpotlightLinks(parsed.data)
+  if (linkError) return NextResponse.json({ error: linkError }, { status: 400 })
 
   try {
     const post = await updateGuestPost(id, parsed.data)

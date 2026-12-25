@@ -9,6 +9,8 @@ import { buildEvent } from '@/lib/seo-schema'
 import { eventOffers } from '@/lib/event-price'
 import { isPartnerEvent } from '@/lib/partner-events'
 import PartnerBadge from '@/components/events/PartnerBadge'
+import { SpotlightCard } from '@/components/spotlights/SpotlightCard'
+import { getEventSpotlight } from '@/lib/spotlights'
 import {
   Calendar,
   MapPin,
@@ -92,6 +94,9 @@ export default async function EventDetailPage({ params }: PageProps) {
       with: { owner: { columns: { id: true, name: true, image: true } } },
     }),
   ])
+
+  // The Business Spotlight (article and video) linked to this event, if any.
+  const spotlight = await getEventSpotlight(event.id)
 
   const goingCount = attendeeCounts.find((c) => c.status === 'GOING')?._count.status ?? 0
   const interestedCount = attendeeCounts.find((c) => c.status === 'INTERESTED')?._count.status ?? 0
@@ -293,6 +298,13 @@ export default async function EventDetailPage({ params }: PageProps) {
                     View business listing <ExternalLink className="w-3 h-3" />
                   </p>
                 </Link>
+              )}
+
+              {/* Business Spotlight linked to this event: the article and video. */}
+              {spotlight && (
+                <div data-testid="event-spotlight">
+                  <SpotlightCard spotlight={spotlight} heading="Spotlight on this event" />
+                </div>
               )}
 
               {/* Related events */}

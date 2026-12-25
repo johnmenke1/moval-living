@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { and, asc, desc, eq } from 'drizzle-orm'
-import { db, business as businessTable, deal as dealTable, review as reviewTable } from '@/db'
+import { and, asc, desc, eq, gte, isNull } from 'drizzle-orm'
+import { db, business as businessTable, deal as dealTable, event as eventTable, review as reviewTable } from '@/db'
 import { auth } from '@/auth'
 import { averageRating, formatPhone } from '@/lib/utils'
 import { MapPin, Phone, Globe, Mail, Clock, Star, ChevronRight, Trophy, Tag, Award, Sparkles, Building2, Languages, Calendar } from 'lucide-react'
@@ -30,6 +30,9 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 import { ReviewList } from '@/components/reviews/ReviewList'
 import { DealImageLightbox } from '@/components/business/DealImageLightbox'
+import { BusinessUpcomingEvents } from '@/components/events/BusinessUpcomingEvents'
+import { SpotlightCard } from '@/components/spotlights/SpotlightCard'
+import { getBusinessSpotlights } from '@/lib/spotlights'
 import type { Metadata } from 'next'
 
 interface BusinessPageProps {
@@ -366,6 +369,21 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const business = await getBusiness(slug)
   if (!business) notFound()
 
+  // Next five upcoming events hosted by this business, and any published Business Spotlights about it.
+  const [upcomingEvents, spotlights] = await Promise.all([
+    db.query.event.findMany({
+      where: and(
+        eq(eventTable.businessId, business.id),
+        isNull(eventTable.archivedAt),
+        gte(eventTable.startsAt, new Date()),
+      ),
+      orderBy: asc(eventTable.startsAt),
+      limit: 5,
+      columns: { id: true, slug: true, title: true, startsAt: true, venueName: true, isFree: true, priceText: true },
+    }),
+    getBusinessSpotlights(business.id, 2),
+  ])
+
   // Fetch the current session so the review form can pre-populate
   // authorName/authorEmail for logged-in owners. This makes the
   // review form much friendlier for users who already have an
@@ -668,6 +686,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 page land at the right card on this listing. */}
             {business.deals && (
               <DealsSection deals={business.deals} businessName={business.name} />
+            )}
+
+            {/* Upcoming events hosted by this business (renders nothing when there are none). */}
+            <BusinessUpcomingEvents events={upcomingEvents} businessName={business.name} />
+
+            {/* Business Spotlights: the article and video about this business. */}
+            {spotlights.length > 0 && (
+              <div data-testid="business-spotlights" className="space-y-4">
+                {spotlights.map((sp) => (
+                  <SpotlightCard key={sp.id} spotlight={sp} heading={`Spotlight on ${business.name}`} />
+                ))}
+              </div>
             )}
 
             {/* Map */}

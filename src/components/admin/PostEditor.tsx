@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import SpotlightLinks from './SpotlightLinks'
 import {
   Save,
   Loader2,
@@ -48,6 +49,11 @@ interface PostInitial {
   // OUTING
   outingPhotos: { url: string; caption?: string }[] 
   youtubeVideoId: string | null
+  // SPOTLIGHT links: the business it is about and the event it promotes
+  businessId?: string | null
+  eventId?: string | null
+  business?: { id: string; name: string } | null
+  event?: { id: string; title: string } | null
 }
 
 type Props =
@@ -85,6 +91,11 @@ export default function PostEditor(props: Props) {
     // OUTING / SPOTLIGHT
     outingPhotos: initial?.outingPhotos ?? [],
     youtubeVideoId: initial?.youtubeVideoId ?? '',
+    // SPOTLIGHT links. The names are only for display; the server reads businessId and eventId.
+    businessId: initial?.businessId ?? '',
+    businessName: initial?.business?.name ?? '',
+    eventId: initial?.eventId ?? '',
+    eventTitle: initial?.event?.title ?? '',
   })
   const [saving, setSaving] = useState(false)
   const [transitioning, setTransitioning] = useState<string | null>(null)
@@ -512,6 +523,19 @@ export default function PostEditor(props: Props) {
                 </button>
               </div>
             </Field>
+          )}
+
+          {/* SPOTLIGHT: the business it is about and the event it promotes */}
+          {form.postType === 'SPOTLIGHT' && (
+            <SpotlightLinks
+              value={{
+                businessId: form.businessId,
+                businessName: form.businessName,
+                eventId: form.eventId,
+                eventTitle: form.eventTitle,
+              }}
+              onChange={(next) => setForm((prev) => ({ ...prev, ...next }))}
+            />
           )}
 
           {/* OUTING & SPOTLIGHT: YouTube video */}
