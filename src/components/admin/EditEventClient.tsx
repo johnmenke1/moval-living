@@ -70,6 +70,7 @@ export interface Event {
   zip: string | null
   heroImageUrl: string | null
   ticketUrl: string | null
+  priceText: string | null
   isFree: boolean
   // Spanish-language flag. Mirrors Business.seHablaEspanol. When true, the
   // event is primarily delivered in Spanish (or bilingual).
@@ -118,6 +119,7 @@ export default function EditEventClient({ event }: { event: Event }) {
     isFree: event.isFree,
     esEnEspanol: event.esEnEspanol,
     ticketUrl: event.ticketUrl ?? '',
+    priceText: event.priceText ?? '',
     tier: event.tier,
     shareUrl: event.shareUrl ?? '',
     // Venue: now supports linking to a canonical Venue (autocomplete on
@@ -243,6 +245,7 @@ export default function EditEventClient({ event }: { event: Event }) {
       isFree: form.isFree,
       esEnEspanol: form.esEnEspanol,
       ticketUrl: form.ticketUrl.trim() || null,
+      priceText: form.priceText.trim() || null,
       tier: form.tier,
       shareUrl: form.shareUrl.trim() || null,
       // Explicit null on the wire lets the server distinguish "no change"
@@ -423,6 +426,25 @@ export default function EditEventClient({ event }: { event: Event }) {
                   />
                   {fieldError('ticketUrl') && (
                     <p className="text-xs text-red-600 mt-1">{fieldError('ticketUrl')}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">
+                    Fee text <span className="text-text-secondary font-normal">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.priceText}
+                    onChange={(e) => update('priceText', e.target.value)}
+                    maxLength={120}
+                    placeholder="$15 at the door"
+                    className={`w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary ${errClass('priceText')}`}
+                  />
+                  <p className="text-xs text-text-secondary mt-1">
+                    Shown as written on the event page and cards, and used for the price in search results.
+                  </p>
+                  {fieldError('priceText') && (
+                    <p className="text-xs text-red-600 mt-1">{fieldError('priceText')}</p>
                   )}
                 </div>
                 <div className="flex items-center pt-6 flex-wrap gap-x-6 gap-y-2">

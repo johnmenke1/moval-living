@@ -6,6 +6,10 @@ import { countGroupedBy } from '@/lib/counts'
 import { Calendar, MapPin, Sparkles, Award, Send, Building2, Users } from 'lucide-react'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { buildEvent, type Event as EventSchema } from '@/lib/seo-schema'
+import { eventOffers } from '@/lib/event-price'
+import { effectiveEventTier, isPartnerEvent } from '@/lib/partner-events'
+import { partnerBusinessIds } from '@/lib/partner-queries'
+import PartnerBadge from '@/components/events/PartnerBadge'
 import CategoryFilter from './CategoryFilter'
 import LanguageFilter from './LanguageFilter'
 import MonthNav from './MonthNav'
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600 // 1 hour
 
 interface PageProps {
-  searchParams: Promise<{ view?: string; month?: string; cat?: string; lang?: string; q?: string }>
+  searchParams: Promise<{ view?: string; month?: string; cat?: string; lang?: string; q?: string; partner?: string }>
 }
 
 type View = 'today' | 'weekend' | 'week' | 'month'
@@ -111,8 +115,10 @@ const VALID_CATEGORIES = new Set([
 ])
 
 export default async function EventsPage({ searchParams }: PageProps) {
-  const { view: rawView, month: rawMonth, cat: rawCat, lang: rawLang, q: rawQ } = await searchParams
+  const { view: rawView, month: rawMonth, cat: rawCat, lang: rawLang, q: rawQ, partner: rawPartner } = await searchParams
   const langEs = rawLang === 'es'
+  // ?partner=1 — only events hosted by a Showcase Partner or Expert Partner business.
+  const partnerOnly = rawPartner === '1'
   const searchQuery = (rawQ ?? '').trim()
   const view: View = (['today', 'weekend', 'week', 'month'] as View[]).includes(
     rawView as View,
@@ -139,19 +145,23 @@ export default async function EventsPage({ searchParams }: PageProps) {
   // today + 90 days so searchers see relevant upcoming events regardless
   // of which view tab they're on ("Ravens football" should surface the
   // next Ravens game, not be hidden by the Today/Weekend/This Week filters).
-  const searchDateEnd = searchQuery
+  // The Partner filter ("See all" from the home page) uses the same wide window: partner events a few
+  // weeks out must not vanish just because the month tab is showing the current month.
+  const wideWindow = Boolean(searchQuery) || partnerOnly
+  const searchDateEnd = wideWindow
     ? new Date(now.getTime() + 90 * 86400000)
     : range.end
   const pattern = searchQuery ? `%${escapeLike(searchQuery)}%` : null
   const where = and(
     // archivedAt: null hides soft-deleted events from public listings.
     isNull(eventTable.archivedAt),
-    gte(eventTable.startsAt, searchQuery ? startOfDayUTC(now) : range.start),
+    gte(eventTable.startsAt, wideWindow ? startOfDayUTC(now) : range.start),
     lt(eventTable.startsAt, searchDateEnd),
     selectedCats.length > 0
       ? inArray(eventTable.category, selectedCats as unknown as NonNullable<(typeof eventTable.$inferSelect)['category']>[])
       : undefined,
     langEs ? eq(eventTable.esEnEspanol, true) : undefined,
+    partnerOnly ? inArray(eventTable.businessId, partnerBusinessIds()) : undefined,
     // Case-insensitive substring match across the user-visible text fields.
     // Same OR-shape as /search page so behavior is consistent end-to-end.
     pattern
@@ -168,7 +178,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
   const eventRows = await db.query.event.findMany({
     where,
     orderBy: [asc(eventTable.tier), asc(eventTable.startsAt)],
-    with: { business: { columns: { slug: true, name: true } } },
+    with: { business: { columns: { slug: true, name: true, tier: true, isExpertPartner: true, status: true } } },
   })
   const goingByEvent = await countGroupedBy(
     eventAttendee.eventId,
@@ -225,8 +235,12 @@ export default async function EventsPage({ searchParams }: PageProps) {
 
   const hero = heroResult?.event ?? null
 
-  const honorable = events.filter((e) => e.tier === 'HONORABLE_MENTION')
-  const standard = events.filter((e) => e.tier === 'STANDARD')
+  // A Partner event ranks as an Honorable Mention (never over a HERO). Merging them into that group
+  // means the group is no longer in date order, so sort it by start time.
+  const honorable = events
+    .filter((e) => effectiveEventTier(e) === 'HONORABLE_MENTION')
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+  const standard = events.filter((e) => effectiveEventTier(e) === 'STANDARD')
 
   const isMonthView = view === 'month'
 
@@ -282,6 +296,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
           searchQuery={searchQuery}
           selectedCats={selectedCats}
           langEs={langEs}
+          partnerOnly={partnerOnly}
         />
       </Suspense>
 
@@ -306,7 +321,9 @@ export default async function EventsPage({ searchParams }: PageProps) {
             <h2 className="text-xl font-bold text-text mb-2">
               {searchQuery
                 ? `No events matching "${searchQuery}"`
-                : `No events ${range.label.toLowerCase()}${
+                : partnerOnly
+                  ? 'No Partner events coming up'
+                  : `No events ${range.label.toLowerCase()}${
                     selectedCats.length > 0 ? ' with selected filters' : ''
                   }`}
             </h2>
@@ -431,21 +448,7 @@ function eventToSchema(event: any): EventSchema | null {
         }
       : undefined,
     image: event.heroImageUrl ?? undefined,
-    offers:
-      event.ticketUrl && !event.isFree
-        ? {
-            price: '0',
-            priceCurrency: 'USD',
-            url: event.ticketUrl,
-            availability: 'https://schema.org/InStock',
-          }
-        : event.isFree
-          ? {
-              price: '0',
-              priceCurrency: 'USD',
-              availability: 'https://schema.org/InStock',
-            }
-          : undefined,
+    offers: eventOffers(event),
   }
 }
 
@@ -497,6 +500,7 @@ function HonorableCard({ event }: { event: any }) {
             <Calendar className="w-10 h-10 text-primary/30" />
           </div>
         )}
+        {isPartnerEvent(event) && <PartnerBadge className="absolute left-3 top-3 shadow" />}
       </div>
       <div className="p-5">
         <p className="text-xs font-bold text-primary mb-2 uppercase tracking-wide">{dateLabel}</p>
@@ -514,6 +518,9 @@ function HonorableCard({ event }: { event: any }) {
             <Building2 className="w-3 h-3" />
             {event.business.name}
           </p>
+        )}
+        {(event.priceText || event.isFree) && (
+          <p className="text-xs font-semibold text-text mt-1">{event.priceText || 'Free'}</p>
         )}
         {(event._count?.attendees ?? 0) > 0 && (
           <p className="text-xs text-text-secondary mt-2 flex items-center gap-1">
@@ -547,6 +554,7 @@ function StandardCard({ event }: { event: any }) {
         </div>
       )}
       <div className="p-5">
+        {isPartnerEvent(event) && <PartnerBadge className="mb-2" />}
         <p className="text-xs font-bold text-text-secondary mb-2 uppercase tracking-wide">{dateLabel}</p>
         <h3 className="font-semibold text-text mb-2 group-hover:text-primary transition-colors line-clamp-2">
           {event.title}
@@ -563,6 +571,9 @@ function StandardCard({ event }: { event: any }) {
             <Building2 className="w-3 h-3" />
             Hosted by {event.business.name}
           </p>
+        )}
+        {(event.priceText || event.isFree) && (
+          <p className="text-xs font-semibold text-text mb-2">{event.priceText || 'Free'}</p>
         )}
         {(event._count?.attendees ?? 0) > 0 && (
           <p className="text-xs text-text-secondary mb-2 flex items-center gap-1">

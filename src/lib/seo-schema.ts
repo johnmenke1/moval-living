@@ -92,6 +92,7 @@ export interface Event {
     availability?: 'https://schema.org/InStock' | 'https://schema.org/OutOfStock'
     url?: string
     validFrom?: string
+    description?: string
   }
   geo?: GeoCircle
   image?: string
@@ -524,6 +525,7 @@ export function buildEvent(event: Event): Record<string, unknown> {
         ...(event.offers.availability && { availability: event.offers.availability }),
         ...(event.offers.url && { url: event.offers.url }),
         ...(event.offers.validFrom && { validFrom: event.offers.validFrom }),
+        ...(event.offers.description && { description: event.offers.description }),
       },
     }),
     ...(event.geo && { geo: event.geo }),

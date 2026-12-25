@@ -44,6 +44,7 @@ export default async function EditEventPage({
       venueId: true,
       heroImageUrl: true,
       ticketUrl: true,
+      priceText: true,
       isFree: true,
       esEnEspanol: true,
       tier: true,
